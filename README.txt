@@ -97,9 +97,10 @@ data exists would break tags, so edit that file only with care.
 ## 4. Daily use
 
 ### Interface
-The sidebar can be collapsed with the menu button and stays collapsed on the
-same browser. Use the sun/moon button in the top bar (or on the sign-in card) to
-switch between light and dark themes. Press **Ctrl+K** (or **/**) to jump to the
+The navigation opens as a slide-in panel from the menu button on any screen
+size. Close it with the X, the Esc key, or by clicking the dimmed page behind
+it. Use the sun/moon button in the top bar (or on the sign-in card) to switch
+between light and dark themes. Press **Ctrl+K** (or **/**) to jump to the
 search box. Notifications can be dismissed with the close button; success and
 info messages also clear automatically.
 

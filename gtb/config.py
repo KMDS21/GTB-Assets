@@ -56,7 +56,7 @@ HOST = os.environ.get("GTB_HOST", "0.0.0.0")
 PORT = env_int("PORT", 5000)
 
 APP_NAME = "GTB Steel Asset Management"
-APP_VERSION = "2.2.0"
+APP_VERSION = "2.3.0"
 
 # Core lists.  The tag scheme depends on these two dimensions, so they are kept
 # fixed in code rather than editable at runtime.

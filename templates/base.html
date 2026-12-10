@@ -18,6 +18,7 @@
   {% if logged_in %}
   {% set ep = request.endpoint or '' %}
   <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+    <button class="sidebar-close" type="button" data-sidebar-close aria-label="Close navigation" title="Close navigation">{{ icon('close', 16) }}</button>
     <a class="brand sidebar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel asset dashboard">
       <span class="brand-mark">GTB</span>
       <span class="brand-text"><strong>GTB Steel</strong><small>Asset Management</small></span>
@@ -79,7 +80,7 @@
     {% if logged_in %}
     <header class="appbar">
       <button class="icon-btn appbar-menu" type="button" data-sidebar-toggle
-              aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true" title="Toggle sidebar">{{ icon('menu', 18) }}</button>
+              aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" title="Open navigation">{{ icon('menu', 18) }}</button>
       <a class="brand appbar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel asset dashboard">
         <span class="brand-mark">GTB</span>
       </a>

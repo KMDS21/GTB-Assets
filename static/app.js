@@ -5,31 +5,21 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  /* Sidebar toggle (desktop collapse + mobile drawer). */
+  /* Navigation drawer (slides over the page at every screen size). */
   const sidebarToggle = $("[data-sidebar-toggle]");
-  const isMobile = () => window.innerWidth <= 960;
+  const sidebarEl = $("#sidebar");
 
   function setSidebar(open) {
     document.body.classList.toggle("sidebar-open", open);
     if (sidebarToggle) sidebarToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (sidebarEl) sidebarEl.inert = !open;
   }
 
-  try {
-    if (!isMobile() && localStorage.getItem("gtb_sidebar") === "collapsed") {
-      document.body.classList.add("sidebar-collapsed");
-      if (sidebarToggle) sidebarToggle.setAttribute("aria-expanded", "false");
-    }
-  } catch (e) {}
+  setSidebar(false);
 
   if (sidebarToggle) {
     sidebarToggle.addEventListener("click", () => {
-      if (isMobile()) {
-        setSidebar(!document.body.classList.contains("sidebar-open"));
-      } else {
-        const collapsed = document.body.classList.toggle("sidebar-collapsed");
-        sidebarToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
-        try { localStorage.setItem("gtb_sidebar", collapsed ? "collapsed" : "open"); } catch (e) {}
-      }
+      setSidebar(!document.body.classList.contains("sidebar-open"));
     });
   }
   $$("[data-sidebar-close]").forEach((element) => {
@@ -38,13 +28,8 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setSidebar(false);
   });
-  window.addEventListener("resize", () => {
-    if (!isMobile()) setSidebar(false);
-  });
   $$(".side-link").forEach((link) => {
-    link.addEventListener("click", () => {
-      if (isMobile()) setSidebar(false);
-    });
+    link.addEventListener("click", () => setSidebar(false));
   });
 
   function refreshSelection(form) {
