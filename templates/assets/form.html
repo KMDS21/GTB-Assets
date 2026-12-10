@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('assets.index') }}">Assets</a>
+  {{ icon('chevron-right', 14) }}
+  {% if asset %}
+    <a href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.asset_tag }}</a>
+    {{ icon('chevron-right', 14) }}
+    <span>Edit</span>
+  {% else %}
+    <span>Register</span>
+  {% endif %}
+</nav>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ 'Update record' if asset else 'New registration' }}</p>
+    <h1>{{ heading }}</h1>
+    <p class="lede">
+      {% if asset %}Update details or move the asset to another location. The asset tag never changes.
+      {% else %}The tag number is generated automatically from the tag location and category.{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if errors %}
+<div class="alert alert-error" role="alert">
+  {{ icon('alert', 18) }}
+  <div>
+    <strong>Please correct the highlighted fields.</strong>
+    <ul>
+      {% for message in errors.values() %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('assets.edit', asset_id=asset.id) if asset else url_for('assets.new') }}" class="form" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <section class="card form-section">
+    <div class="section-head">
+      <span class="section-icon">{{ icon('box', 18) }}</span>
+      <div>
+        <h2>Identification</h2>
+        <p class="muted small">What the asset is and how it is tagged.</p>
+      </div>
+    </div>
+
+    {% if asset %}
+    <div class="tag-banner">
+      <div>
+        <span class="muted small">Permanent asset tag</span>
+        <strong>{{ asset.asset_tag }}</strong>
+      </div>
+      <div class="tag-meta">
+        <span>{{ asset.tag_location }}</span>
+        <span class="badge badge-info">{{ asset.category }}</span>
+      </div>
+      <span class="tag-lock">{{ icon('lock', 15) }} Tag location and category are fixed at registration</span>
+    </div>
+    {% else %}
+    <div class="form-grid">
+      <div class="field {{ 'has-error' if errors.tag_location else '' }}">
+        <label for="tag_location">Tag location <span class="req">*</span></label>
+        <select id="tag_location" name="tag_location" required>
+          {% for location in LOCATIONS %}
+          <option value="{{ location }}" {{ 'selected' if data.tag_location == location else '' }}>{{ location }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.tag_location %}<p class="field-error">{{ errors.tag_location }}</p>{% endif %}
+        <p class="field-help">Sets the HO / FCTY part of the permanent tag.</p>
+      </div>
+      <div class="field {{ 'has-error' if errors.category else '' }}">
+        <label for="category">Category <span class="req">*</span></label>
+        <select id="category" name="category" required>
+          {% for category in CATEGORIES %}
+          <option value="{{ category }}" {{ 'selected' if data.category == category else '' }}>{{ category }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.category %}<p class="field-error">{{ errors.category }}</p>{% endif %}
+        <p class="field-help">Sets the IT / GEN part of the permanent tag.</p>
+      </div>
+    </div>
+    <div class="hint-line">{{ icon('qr', 15) }} Tag preview: <code data-tag-preview data-ho="{{ LOCATIONS[0] }}" data-it="{{ CATEGORIES[0] }}">GTB-{{ 'HO' if data.tag_location == LOCATIONS[0] else 'FCTY' }}-{{ 'IT' if data.category == CATEGORIES[0] else 'GEN' }}-0001</code> (number assigned on save)</div>
+    {% endif %}
+
+    <div class="form-grid">
+      <div class="field span-2 {{ 'has-error' if errors.description else '' }}">
+        <label for="description">Description <span class="req">*</span></label>
+        <input type="text" id="description" name="description" maxlength="200" required
+               value="{{ data.description }}" placeholder="e.g. Dell Latitude 5440 laptop"
+               {{ 'aria-invalid=true' if errors.description else '' }}>
+        {% if errors.description %}<p class="field-error">{{ errors.description }}</p>{% endif %}
+      </div>
+
+      <div class="field {{ 'has-error' if errors.brand else '' }}">
+        <label for="brand">Brand</label>
+        <input type="text" id="brand" name="brand" maxlength="80" value="{{ data.brand }}"
+               list="brand-options" placeholder="Dell">
+        {% if errors.brand %}<p class="field-error">{{ errors.brand }}</p>{% endif %}
+      </div>
+      <div class="field {{ 'has-error' if errors.model else '' }}">
+        <label for="model">Model</label>
+        <input type="text" id="model" name="model" maxlength="80" value="{{ data.model }}" placeholder="Latitude 5440">
+        {% if errors.model %}<p class="field-error">{{ errors.model }}</p>{% endif %}
+      </div>
+      <div class="field {{ 'has-error' if errors.serial_number else '' }}">
+        <label for="serial_number">Serial number</label>
+        <input type="text" id="serial_number" name="serial_number" maxlength="100"
+               value="{{ data.serial_number }}" placeholder="Manufacturer serial / service tag">
+        {% if errors.serial_number %}<p class="field-error">{{ errors.serial_number }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card form-section">
+    <div class="section-head">
+      <span class="section-icon">{{ icon('pin', 18) }}</span>
+      <div>
+        <h2>Assignment &amp; location</h2>
+        <p class="muted small">Where the asset is now and who is responsible for it.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field {{ 'has-error' if errors.current_location else '' }}">
+        <label for="current_location">Current location <span class="req">*</span></label>
+        <select id="current_location" name="current_location" required>
+          {% for location in LOCATIONS %}
+          <option value="{{ location }}" {{ 'selected' if data.current_location == location else '' }}>{{ location }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.current_location %}<p class="field-error">{{ errors.current_location }}</p>{% endif %}
+        {% if asset %}<p class="field-help">Changing this records a transfer in the asset history. The tag stays the same.</p>{% endif %}
+      </div>
+
+      <div class="field {{ 'has-error' if errors.department else '' }}">
+        <label for="department">Department</label>
+        <input type="text" id="department" name="department" maxlength="100" value="{{ data.department }}"
+               list="department-options" placeholder="e.g. IT, Stores, Production">
+        {% if errors.department %}<p class="field-error">{{ errors.department }}</p>{% endif %}
+      </div>
+
+      <div class="field {{ 'has-error' if errors.assigned_to else '' }}">
+        <label for="assigned_to">Assigned employee</label>
+        <input type="text" id="assigned_to" name="assigned_to" maxlength="100" value="{{ data.assigned_to }}"
+               placeholder="Employee holding the asset">
+        {% if errors.assigned_to %}<p class="field-error">{{ errors.assigned_to }}</p>{% endif %}
+      </div>
+
+      {% if asset %}
+      <div class="field {{ 'has-error' if errors.transfer_remarks else '' }}">
+        <label for="transfer_remarks">Transfer remarks</label>
+        <input type="text" id="transfer_remarks" name="transfer_remarks" maxlength="300"
+               value="{{ data.transfer_remarks }}" placeholder="Reason for the move (recorded in history)">
+        {% if errors.transfer_remarks %}<p class="field-error">{{ errors.transfer_remarks }}</p>{% endif %}
+        <p class="field-help">Only used when the current location changes.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card form-section">
+    <div class="section-head">
+      <span class="section-icon">{{ icon('calendar', 18) }}</span>
+      <div>
+        <h2>Purchase &amp; warranty</h2>
+        <p class="muted small">Used for warranty reminders on the dashboard.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field {{ 'has-error' if errors.purchase_date else '' }}">
+        <label for="purchase_date">Purchase date</label>
+        <input type="date" id="purchase_date" name="purchase_date" value="{{ data.purchase_date }}">
+        {% if errors.purchase_date %}<p class="field-error">{{ errors.purchase_date }}</p>{% endif %}
+      </div>
+      <div class="field {{ 'has-error' if errors.warranty_expiry else '' }}">
+        <label for="warranty_expiry">Warranty expiry</label>
+        <input type="date" id="warranty_expiry" name="warranty_expiry" value="{{ data.warranty_expiry }}">
+        {% if errors.warranty_expiry %}<p class="field-error">{{ errors.warranty_expiry }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card form-section">
+    <div class="section-head">
+      <span class="section-icon">{{ icon('edit', 18) }}</span>
+      <div>
+        <h2>Status &amp; notes</h2>
+        <p class="muted small">Lifecycle state and any extra information.</p>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field {{ 'has-error' if errors.status else '' }}">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          {% for status in STATUSES %}
+          <option value="{{ status }}" {{ 'selected' if data.status == status else '' }}>{{ status }}</option>
+          {% endfor %}
+        </select>
+        {% if errors.status %}<p class="field-error">{{ errors.status }}</p>{% endif %}
+      </div>
+      <div class="field span-2 {{ 'has-error' if errors.notes else '' }}">
+        <label for="notes">Notes</label>
+        <textarea id="notes" name="notes" maxlength="2000" rows="4"
+                  placeholder="Condition, accessories, repair details, disposal reference…">{{ data.notes }}</textarea>
+        {% if errors.notes %}<p class="field-error">{{ errors.notes }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('assets.detail', asset_id=asset.id) if asset else url_for('assets.index') }}">Cancel</a>
+    <button class="btn btn-primary btn-lg" type="submit">
+      {{ icon('check', 17) }} {{ 'Save changes' if asset else 'Register asset' }}
+    </button>
+  </div>
+</form>
+
+<datalist id="department-options">
+  {% for department in departments %}<option value="{{ department }}">{% endfor %}
+</datalist>
+<datalist id="brand-options">
+  {% for brand in brands %}<option value="{{ brand }}">{% endfor %}
+</datalist>
+{% endblock %}

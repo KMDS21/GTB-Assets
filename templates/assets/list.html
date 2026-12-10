@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status_badge, warranty_badge, pager as pager_macro %}
+{% block title %}Asset inventory{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Register</p>
+    <h1>Asset inventory</h1>
+    <p class="lede">{{ pager.total }} asset{{ '' if pager.total == 1 else 's' }} matching your filters.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('exports.xlsx', **filter_args) }}">{{ icon('download', 16) }} Excel</a>
+    <a class="btn btn-ghost" href="{{ url_for('exports.csv', **filter_args) }}">{{ icon('download', 16) }} CSV</a>
+    <a class="btn btn-ghost" href="{{ url_for('exports.pdf', **filter_args) }}">{{ icon('file', 16) }} PDF</a>
+    <a class="btn btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus', 16) }} Add asset</a>
+  </div>
+</div>
+
+<section class="card filter-card">
+  <form method="get" action="{{ url_for('assets.index') }}" class="filters" data-auto-filter>
+    <div class="field field-search">
+      <label for="q">Search</label>
+      <div class="input-icon">
+        {{ icon('search', 16) }}
+        <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Tag, serial, employee">
+      </div>
+    </div>
+    <div class="field">
+      <label for="location">Location</label>
+      <select id="location" name="location">
+        <option value="">All locations</option>
+        {% for location in LOCATIONS %}
+        <option value="{{ location }}" {{ 'selected' if filters.location == location else '' }}>{{ location }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        {% for category in CATEGORIES %}
+        <option value="{{ category }}" {{ 'selected' if filters.category == category else '' }}>{{ category }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        {% for status in STATUSES %}
+        <option value="{{ status }}" {{ 'selected' if filters.status == status else '' }}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="warranty">Warranty</label>
+      <select id="warranty" name="warranty">
+        <option value="">Any</option>
+        <option value="expiring" {{ 'selected' if filters.warranty == 'expiring' else '' }}>Expiring in {{ WARRANTY_WINDOW_DAYS }} days</option>
+        <option value="expired" {{ 'selected' if filters.warranty == 'expired' else '' }}>Expired</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="newest" {{ 'selected' if filters.sort == 'newest' else '' }}>Newest first</option>
+        <option value="oldest" {{ 'selected' if filters.sort == 'oldest' else '' }}>Oldest first</option>
+        <option value="tag" {{ 'selected' if filters.sort == 'tag' else '' }}>Asset tag</option>
+        <option value="description" {{ 'selected' if filters.sort == 'description' else '' }}>Description</option>
+        <option value="location" {{ 'selected' if filters.sort == 'location' else '' }}>Location</option>
+        <option value="warranty" {{ 'selected' if filters.sort == 'warranty' else '' }}>Warranty expiry</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">{{ icon('search', 16) }} Search</button>
+      {% if filter_args %}
+        <a class="btn btn-ghost" href="{{ url_for('assets.index') }}">Clear</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="card table-card">
+  <form method="get" action="{{ url_for('assets.labels') }}">
+    {% for key, value in filter_args.items() %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+
+    <div class="table-toolbar">
+      <div class="table-toolbar-title">
+        <strong>{{ pager.total }}</strong> record{{ '' if pager.total == 1 else 's' }}
+        {% if filters.q %}<span class="chip">{{ icon('search', 13) }} “{{ filters.q }}”</span>{% endif %}
+        {% if filters.location %}<span class="chip">{{ filters.location }}</span>{% endif %}
+        {% if filters.category %}<span class="chip">{{ filters.category }}</span>{% endif %}
+        {% if filters.status %}<span class="chip">{{ filters.status }}</span>{% endif %}
+        {% if filters.warranty %}<span class="chip">Warranty {{ filters.warranty }}</span>{% endif %}
+      </div>
+      <div class="table-toolbar-actions">
+        {% if rows %}
+        <a class="btn btn-sm btn-ghost" href="{{ url_for('assets.labels', **filter_args) }}">
+          {{ icon('label', 16) }} Print filtered
+        </a>
+        <button class="btn btn-sm btn-ghost" type="submit">
+          {{ icon('label', 16) }} Print selected <span class="count-pill" data-selected-count hidden></span>
+        </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table class="table selectable">
+        <thead>
+          <tr>
+            <th class="check-cell">
+              <input type="checkbox" data-select-all aria-label="Select all assets on this page">
+            </th>
+            <th>Asset</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Assigned to</th>
+            <th>Warranty</th>
+            <th>Status</th>
+            <th class="actions-cell"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for asset in rows %}
+          <tr>
+            <td class="check-cell">
+              <input type="checkbox" name="ids" value="{{ asset.id }}" aria-label="Select {{ asset.asset_tag }}">
+            </td>
+            <td class="asset-cell">
+              <a class="tag-link" href="{{ url_for('assets.detail', asset_id=asset.id) }}">{{ asset.asset_tag }}</a>
+              <span class="cell-main">{{ asset.description }}</span>
+              <span class="cell-sub">
+                {% if asset.brand or asset.model %}{{ asset.brand }} {{ asset.model }}{% endif %}
+                {% if asset.serial_number %}{% if asset.brand or asset.model %} · {% endif %}S/N {{ asset.serial_number }}{% endif %}
+              </span>
+            </td>
+            <td><span class="cell-main">{{ asset.category }}</span></td>
+            <td>
+              <span class="cell-main">{{ asset.current_location }}</span>
+              {% if asset.department %}<span class="cell-sub">{{ asset.department }}</span>{% endif %}
+            </td>
+            <td>
+              {% if asset.assigned_to %}
+                <span class="cell-main">{{ asset.assigned_to }}</span>
+              {% else %}
+                <span class="muted small">Unassigned</span>
+              {% endif %}
+            </td>
+            <td>{{ warranty_badge(asset.warranty_expiry) }}</td>
+            <td>{{ status_badge(asset.status) }}</td>
+            <td class="actions-cell">
+              <div class="row-actions">
+                <a class="icon-btn sm" href="{{ url_for('assets.detail', asset_id=asset.id) }}" title="View asset" aria-label="View {{ asset.asset_tag }}">{{ icon('eye', 16) }}</a>
+                <a class="icon-btn sm" href="{{ url_for('assets.edit', asset_id=asset.id) }}" title="Edit / transfer" aria-label="Edit {{ asset.asset_tag }}">{{ icon('edit', 16) }}</a>
+                <a class="icon-btn sm" href="{{ url_for('assets.label', asset_id=asset.id) }}" target="_blank" rel="noopener" title="Print label" aria-label="Print label for {{ asset.asset_tag }}">{{ icon('label', 16) }}</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8">
+              <div class="empty">
+                <span class="empty-icon">{{ icon('search', 28) }}</span>
+                <h3>No assets found</h3>
+                <p>{% if filter_args %}Try clearing filters or searching a different term.{% else %}Register the first asset to start the inventory.{% endif %}</p>
+                <div class="empty-actions">
+                  {% if filter_args %}<a class="btn btn-ghost" href="{{ url_for('assets.index') }}">Clear filters</a>{% endif %}
+                  <a class="btn btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus', 16) }} Add asset</a>
+                </div>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+  {{ pager_macro(pager) }}
+</section>
+{% endblock %}

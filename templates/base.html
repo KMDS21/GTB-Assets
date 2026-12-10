@@ -1,0 +1,139 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · GTB Steel Assets</title>
+  <meta name="description" content="GTB Steel internal asset register">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=APP_VERSION) }}">
+  <script>try{if(localStorage.getItem("gtb_theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+</head>
+{% set logged_in = session.get('logged_in') %}
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app-shell{{ ' is-public' if not logged_in else '' }}">
+  {% if logged_in %}
+  {% set ep = request.endpoint or '' %}
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+    <a class="brand sidebar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel asset dashboard">
+      <span class="brand-mark">GTB</span>
+      <span class="brand-text"><strong>GTB Steel</strong><small>Asset Management</small></span>
+    </a>
+
+    <nav class="side-nav" aria-label="Main navigation">
+      <p class="side-nav-label">Overview</p>
+      <a class="side-link{{ ' active' if ep == 'main.dashboard' else '' }}" href="{{ url_for('main.dashboard') }}">
+        {{ icon('dashboard', 18) }}<span>Dashboard</span>
+      </a>
+      <a class="side-link{{ ' active' if ep == 'assets.index' and not request.args.get('warranty') and not request.args.get('status') else '' }}" href="{{ url_for('assets.index') }}">
+        {{ icon('box', 18) }}<span>All Assets</span>
+      </a>
+      <a class="side-link{{ ' active' if ep == 'assets.new' else '' }}" href="{{ url_for('assets.new') }}">
+        {{ icon('plus', 18) }}<span>Register Asset</span>
+      </a>
+
+      <p class="side-nav-label">Quick Filters</p>
+      <a class="side-link{{ ' active' if ep == 'assets.index' and request.args.get('warranty') == 'expiring' else '' }}" href="{{ url_for('assets.index', warranty='expiring') }}">
+        {{ icon('calendar', 18) }}<span>Warranty Watch</span>
+      </a>
+      <a class="side-link{{ ' active' if ep == 'assets.index' and request.args.get('status') == 'Under Repair' else '' }}" href="{{ url_for('assets.index', status='Under Repair') }}">
+        {{ icon('wrench', 18) }}<span>Under Repair</span>
+      </a>
+
+      <p class="side-nav-label">Operations</p>
+      <a class="side-link{{ ' active' if ep == 'main.activity' else '' }}" href="{{ url_for('main.activity') }}">
+        {{ icon('history', 18) }}<span>Activity Log</span>
+      </a>
+      <a class="side-link{{ ' active' if ep.startswith('imports.') else '' }}" href="{{ url_for('imports.index') }}">
+        {{ icon('upload', 18) }}<span>Import Data</span>
+      </a>
+      <a class="side-link" href="{{ url_for('exports.xlsx') }}">
+        {{ icon('download', 18) }}<span>Export Excel</span>
+      </a>
+
+      <p class="side-nav-label">System</p>
+      <a class="side-link{{ ' active' if ep.startswith('settings.') else '' }}" href="{{ url_for('settings.index') }}">
+        {{ icon('settings', 18) }}<span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-user">
+        <span class="sidebar-avatar">{{ icon('user', 16) }}</span>
+        <div><strong>Administrator</strong><small>Signed in</small></div>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-sidebar btn-sm btn-block" type="submit">{{ icon('logout', 16) }} Sign out</button>
+      </form>
+      <p class="sidebar-version">GTB Steel · v{{ APP_VERSION }}</p>
+    </div>
+  </aside>
+  <button type="button" class="sidebar-scrim" data-sidebar-close tabindex="-1" aria-label="Close navigation"></button>
+  {% endif %}
+
+  <div class="app-column">
+    {% if logged_in %}
+    <header class="appbar">
+      <button class="icon-btn appbar-menu" type="button" data-sidebar-toggle
+              aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true" title="Toggle sidebar">{{ icon('menu', 18) }}</button>
+      <a class="brand appbar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel asset dashboard">
+        <span class="brand-mark">GTB</span>
+      </a>
+
+      <form class="topsearch" method="get" action="{{ url_for('assets.index') }}" role="search">
+        <span class="topsearch-icon">{{ icon('search', 16) }}</span>
+        <input type="search" name="q" value="{{ request.args.get('q', '') if ep.startswith('assets.') else '' }}"
+               placeholder="Search tag or serial" aria-label="Search assets" data-global-search>
+        <kbd class="topsearch-kbd" aria-hidden="true">Ctrl K</kbd>
+      </form>
+
+      <div class="appbar-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon-light">{{ icon('moon', 17) }}</span>
+          <span class="theme-icon-dark" hidden>{{ icon('sun', 17) }}</span>
+        </button>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus', 16) }} Add asset</a>
+      </div>
+    </header>
+    {% endif %}
+
+    <main id="main" class="{% block main_class %}{{ 'app-content' if logged_in else 'container' }}{% endblock %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flashes" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              {% set flash_icon = {'success': 'check', 'error': 'alert', 'warning': 'alert', 'info': 'info'}.get(category, 'info') %}
+              <div class="flash flash-{{ category }}" data-flash>
+                {{ icon(flash_icon, 17) }}
+                <span>{{ message }}</span>
+                <button class="flash-close" type="button" data-flash-close aria-label="Dismiss notification">{{ icon('close', 14) }}</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>GTB Steel · Asset Management v{{ APP_VERSION }}</span>
+        <span class="footer-sep">·</span>
+        <span>Internal use only</span>
+        {% if logged_in %}
+          <span class="footer-sep">·</span>
+          <a href="{{ url_for('settings.index') }}">Settings &amp; backups</a>
+        {% endif %}
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='app.js', v=APP_VERSION) }}" defer></script>
+</body>
+</html>

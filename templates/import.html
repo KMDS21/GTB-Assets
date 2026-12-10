@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Bulk import{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Data tools</p>
+    <h1>Bulk import</h1>
+    <p class="lede">Add many assets at once from a CSV file. Tags are generated automatically when left blank.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="{{ url_for('exports.template') }}">{{ icon('download', 16) }} Download template</a>
+    <a class="btn btn-ghost" href="{{ url_for('exports.xlsx') }}">{{ icon('download', 16) }} Current register</a>
+  </div>
+</div>
+
+<div class="split-grid import-grid">
+  <section class="card">
+    <div class="card-head"><h2>How it works</h2></div>
+    <ol class="steps">
+      <li><span class="step-num">1</span><div><strong>Download the template</strong><p class="muted small">Use the CSV template so column names match exactly. Extra columns are ignored.</p></div></li>
+      <li><span class="step-num">2</span><div><strong>Fill in your rows</strong><p class="muted small">Each row is validated before anything is saved. Rows with errors are skipped and reported.</p></div></li>
+      <li><span class="step-num">3</span><div><strong>Upload and review</strong><p class="muted small">Valid rows are imported in one transaction. Duplicate tags are always rejected.</p></div></li>
+    </ol>
+
+    <div class="divider"></div>
+
+    <h3 class="small-heading">Required columns</h3>
+    <div class="chip-row">
+      <span class="chip">tag_location</span>
+      <span class="chip">category</span>
+      <span class="chip">description</span>
+      <span class="chip">current_location</span>
+    </div>
+    <p class="muted small">Optional: brand, model, serial_number, department, assigned_to, purchase_date,
+      warranty_expiry, status, notes, asset_tag.</p>
+
+    <h3 class="small-heading">Accepted values</h3>
+    <dl class="inline-facts">
+      <div><dt>Locations</dt><dd>Head Office - Colombo · Factory - Pannala <span class="muted">(HO, Colombo, Factory, Pannala also accepted)</span></dd></div>
+      <div><dt>Categories</dt><dd>IT Hardware · General Asset</dd></div>
+      <div><dt>Statuses</dt><dd>{{ STATUSES|join(' · ') }}</dd></div>
+      <div><dt>Dates</dt><dd>YYYY-MM-DD preferred; DD/MM/YYYY also accepted</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Upload CSV</h2></div>
+    <form method="post" action="{{ url_for('imports.index') }}" enctype="multipart/form-data" class="upload-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="file-drop" for="file">
+        <span class="file-drop-icon">{{ icon('upload', 28) }}</span>
+        <strong>Choose a CSV file</strong>
+        <span class="muted small">or drag it onto this box · up to 8 MB / {{ 5000 }} rows</span>
+        <input type="file" id="file" name="file" accept=".csv,text/csv" required data-file-input>
+        <span class="file-name" data-file-name>No file selected</span>
+      </label>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">{{ icon('upload', 17) }} Validate &amp; import</button>
+      <p class="muted small center">Nothing is saved until every valid row passes validation.</p>
+    </form>
+  </section>
+</div>
+
+{% if result %}
+<section class="import-result">
+  {% if result.fatal %}
+  <div class="alert alert-error" role="alert">
+    {{ icon('alert', 18) }}
+    <div><strong>Import failed.</strong> {{ result.fatal }}</div>
+  </div>
+  {% elif result.imported %}
+  <div class="alert alert-success" role="status">
+    {{ icon('check', 18) }}
+    <div>
+      <strong>{{ result.imported }} asset{{ '' if result.imported == 1 else 's' }} imported.</strong>
+      {% if result.error_total %} {{ result.error_total }} row(s) were skipped — see below.{% endif %}
+    </div>
+  </div>
+  {% elif result.error_total %}
+  <div class="alert alert-warn" role="status">
+    {{ icon('alert', 18) }}
+    <div><strong>No rows were imported.</strong> Fix the {{ result.error_total }} row error(s) below and upload again.</div>
+  </div>
+  {% endif %}
+
+  {% if result.filename is defined %}
+  <div class="kpi-grid kpi-grid-sm">
+    <div class="kpi static"><span class="kpi-label">Rows in file</span><strong class="kpi-value">{{ result.total_rows }}</strong></div>
+    <div class="kpi static"><span class="kpi-label">Imported</span><strong class="kpi-value tone-text-ok">{{ result.imported or 0 }}</strong></div>
+    <div class="kpi static"><span class="kpi-label">Skipped</span><strong class="kpi-value {{ 'tone-text-danger' if result.error_total else '' }}">{{ result.error_total or 0 }}</strong></div>
+    <div class="kpi static"><span class="kpi-label">Warnings</span><strong class="kpi-value">{{ result.warning_total or 0 }}</strong></div>
+  </div>
+  {% endif %}
+
+  {% if result.errors %}
+  <div class="card">
+    <div class="card-head">
+      <h2>Rows that need attention</h2>
+      {% if result.error_total and result.error_total > result.errors|length %}
+      <span class="muted small">Showing first {{ result.errors|length }} of {{ result.error_total }}</span>
+      {% endif %}
+    </div>
+    <div class="tablewrap">
+      <table class="table">
+        <thead><tr><th>Row</th><th>Asset tag</th><th>Problem</th></tr></thead>
+        <tbody>
+        {% for error in result.errors %}
+          <tr><td class="mono">{{ error.row }}</td><td class="mono">{{ error.tag }}</td><td>{{ error.message }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if result.warnings %}
+  <div class="card">
+    <div class="card-head">
+      <h2>Warnings</h2>
+      {% if result.warning_total and result.warning_total > result.warnings|length %}
+      <span class="muted small">Showing first {{ result.warnings|length }} of {{ result.warning_total }}</span>
+      {% endif %}
+    </div>
+    <p class="muted small">These rows were imported, but the serial number already exists elsewhere in the register.</p>
+    <div class="tablewrap">
+      <table class="table">
+        <thead><tr><th>Row</th><th>Asset tag</th><th>Warning</th></tr></thead>
+        <tbody>
+        {% for warning in result.warnings %}
+          <tr><td class="mono">{{ warning.row }}</td><td class="mono">{{ warning.tag }}</td><td>{{ warning.message }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

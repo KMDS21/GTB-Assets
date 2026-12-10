@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ title }}{% endblock %}
+{% block main_class %}container error-main{% endblock %}
+
+{% block content %}
+<div class="error-card card">
+  <span class="error-code">{{ code }}</span>
+  <span class="error-icon">{{ icon('alert' if code >= 500 else 'search', 34) }}</span>
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ message }}</p>
+  {% if g.get('request_id') %}
+  <p class="muted small">Request ID: <code>{{ g.get('request_id') }}</code></p>
+  {% endif %}
+  <div class="error-actions">
+    {% if session.get('logged_in') %}
+      <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+      <a class="btn btn-ghost" href="{{ url_for('assets.index') }}">Asset inventory</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Go to sign in</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

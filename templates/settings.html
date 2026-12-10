@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>Settings</h1>
+    <p class="lede">Password, backups and system information for this server.</p>
+  </div>
+</div>
+
+{% if initial_password_exists %}
+<div class="alert alert-warn" role="alert">
+  {{ icon('alert', 18) }}
+  <div>
+    <strong>Initial password file still exists.</strong>
+    Change the password below, then delete <code>{{ initial_password_path }}</code> from the server.
+  </div>
+</div>
+{% endif %}
+
+<div class="settings-grid">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>{{ icon('lock', 17) }} Change password</h2>
+        <p class="muted small">One administrator account, stored as a salted hash.</p>
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('settings.password') }}" class="stack-form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="current_password">Current password</label>
+        <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label for="new_password">New password</label>
+        <input type="password" id="new_password" name="new_password" required minlength="10" autocomplete="new-password">
+        <p class="field-help">At least 10 characters. A long passphrase is ideal.</p>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm new password</label>
+        <input type="password" id="confirm_password" name="confirm_password" required minlength="10" autocomplete="new-password">
+      </div>
+      <button class="btn btn-primary" type="submit">{{ icon('shield', 16) }} Update password</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>{{ icon('database', 17) }} Backup &amp; data</h2>
+        <p class="muted small">A consistent copy of the database, including recent writes.</p>
+      </div>
+    </div>
+    <div class="side-stat">
+      <span class="side-label">Database</span>
+      <strong class="mono small">{{ db_path }}</strong>
+      <span class="muted small">{{ db_size }} on disk · schema v{{ schema_version }}</span>
+    </div>
+    <a class="btn btn-primary btn-block" href="{{ url_for('settings.backup') }}">
+      {{ icon('download', 16) }} Download backup now
+    </a>
+    <p class="muted small">An automatic backup is taken once a day while the app starts. The last 14 daily copies are kept in <code>{{ backup_dir }}</code>.</p>
+
+    {% if backups %}
+    <div class="divider"></div>
+    <h3 class="small-heading">Recent automatic backups</h3>
+    <ul class="backup-list">
+      {% for backup in backups %}
+      <li>
+        <span class="mono small">{{ backup.name }}</span>
+        <span class="muted small">{{ backup.size }} · {{ backup.modified }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>{{ icon('info', 17) }} System information</h2>
+        <p class="muted small">Read-only values for IT support.</p>
+      </div>
+    </div>
+    <dl class="details details-tight">
+      <div><dt>Application</dt><dd>{{ APP_NAME }}</dd></div>
+      <div><dt>Version</dt><dd>{{ APP_VERSION }}</dd></div>
+      <div><dt>Assets</dt><dd>{{ counts.assets }}</dd></div>
+      <div><dt>Transfers</dt><dd>{{ counts.transfers }}</dd></div>
+      <div><dt>Audit entries</dt><dd>{{ counts.activity }}</dd></div>
+      <div><dt>Database size</dt><dd>{{ db_size }}</dd></div>
+      <div><dt>Session length</dt><dd>12 hours</dd></div>
+      <div><dt>Secret key</dt><dd>{{ 'Environment variable' if secret_key_from_env else 'Stored in data/secret_key' }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>{{ icon('settings', 17) }} Fixed lists</h2>
+        <p class="muted small">The tag scheme depends on these values.</p>
+      </div>
+    </div>
+    <h3 class="small-heading">Locations</h3>
+    <div class="chip-row">{% for location in locations %}<span class="chip">{{ location }}</span>{% endfor %}</div>
+    <h3 class="small-heading">Categories</h3>
+    <div class="chip-row">{% for category in categories %}<span class="chip">{{ category }}</span>{% endfor %}</div>
+    <h3 class="small-heading">Statuses</h3>
+    <div class="chip-row">{% for status in statuses %}<span class="chip">{{ status }}</span>{% endfor %}</div>
+    <div class="divider"></div>
+    <p class="muted small">Warranty reminder window: <strong>{{ warranty_window }} days</strong><br>
+      Inventory page size: <strong>{{ page_size }} rows</strong><br>
+      Tag format: <code>GTB-&lt;HO|FCTY&gt;-&lt;IT|GEN&gt;-0001</code></p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h2>{{ icon('shield', 17) }} Operational notes</h2>
+      <p class="muted small">Keep these points in mind for a reliable deployment.</p>
+    </div>
+  </div>
+  <ul class="notes-list">
+    <li>Run the app on one always-on server or PC. Both offices access it through a browser — never open the SQLite file from a network share.</li>
+    <li>Do not expose port 5000 directly to the public internet. Use the company VPN or a reverse proxy with HTTPS.</li>
+    <li>Backups are stored on the same disk by default. Copy them to another machine or cloud storage regularly.</li>
+    <li>Restore by stopping the app and replacing <code>data\gtb_assets.db</code> with a backup file of the same name.</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, action_badge, pager as pager_macro %}
+{% block title %}Activity log{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Audit trail</p>
+    <h1>Activity log</h1>
+    <p class="lede">Every registration, edit, transfer, import and deletion is recorded.</p>
+  </div>
+</div>
+
+<section class="card filter-card">
+  <form method="get" action="{{ url_for('main.activity') }}" class="filters filters-compact">
+    <div class="field field-search">
+      <label for="q">Search</label>
+      <div class="input-icon">
+        {{ icon('search', 16) }}
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Asset tag, action or details">
+      </div>
+    </div>
+    <div class="field">
+      <label for="action">Action</label>
+      <select id="action" name="action">
+        <option value="">All actions</option>
+        {% for item in actions %}
+        <option value="{{ item }}" {{ 'selected' if action == item else '' }}>{{ item|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">{{ icon('search', 16) }} Filter</button>
+      {% if q or action %}<a class="btn btn-ghost" href="{{ url_for('main.activity') }}">Clear</a>{% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="table-toolbar">
+    <div class="table-toolbar-title"><strong>{{ total }}</strong> entr{{ 'y' if total == 1 else 'ies' }}</div>
+    <span class="muted small">{{ icon('shield', 14) }} Immutable audit trail</span>
+  </div>
+  <div class="tablewrap">
+    <table class="table">
+      <thead><tr><th>When</th><th>Action</th><th>Asset</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for entry in rows %}
+        <tr>
+          <td class="nowrap muted small">{{ entry.created_at|datetimefmt }}</td>
+          <td>{{ action_badge(entry.action) }}</td>
+          <td>
+            {% if entry.asset_id %}
+              <a class="tag-link" href="{{ url_for('assets.detail', asset_id=entry.asset_id) }}">{{ entry.asset_tag }}</a>
+            {% else %}
+              <span class="tag-link">{{ entry.asset_tag }}</span>
+            {% endif %}
+          </td>
+          <td class="activity-details">{{ entry.details or '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">
+          <div class="empty">
+            <span class="empty-icon">{{ icon('history', 28) }}</span>
+            <h3>No activity yet</h3>
+            <p>Changes to the asset register will appear here.</p>
+          </div>
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pager_macro(pager) }}
+</section>
+{% endblock %}

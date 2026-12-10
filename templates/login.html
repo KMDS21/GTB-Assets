@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Sign in{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-brand">
+    <div class="auth-brand-top">
+      <span class="brand-mark brand-mark-lg">GTB</span>
+      <div>
+        <p class="eyebrow light">GTB Steel</p>
+        <strong>Asset Management</strong>
+      </div>
+    </div>
+    <div class="auth-copy">
+      <h1>Every asset,<br>accounted for.</h1>
+      <p>One register for head office and factory equipment — with permanent tags,
+         transfer history and audit-ready records.</p>
+      <ul class="auth-points">
+        <li>{{ icon('check', 16) }} Automatic GTB asset tags and printable labels</li>
+        <li>{{ icon('check', 16) }} Location transfers recorded with a full trail</li>
+        <li>{{ icon('check', 16) }} Excel &amp; CSV export, bulk import, daily backups</li>
+      </ul>
+    </div>
+    <p class="auth-foot">Internal system · Head Office Colombo · Factory Pannala</p>
+  </section>
+
+  <section class="auth-card-wrap">
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <span class="auth-lock">{{ icon('lock', 20) }}</span>
+        <div>
+          <h2>Sign in</h2>
+          <p class="muted">Administrator access</p>
+        </div>
+        <button class="icon-btn auth-theme-toggle" type="button" data-theme-toggle
+                aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon-light">{{ icon('moon', 17) }}</span>
+          <span class="theme-icon-dark" hidden>{{ icon('sun', 17) }}</span>
+        </button>
+      </div>
+
+      {% if initial_hint %}
+      <div class="notice notice-warn">
+        {{ icon('info', 17) }}
+        <span>First run? The generated password is saved in
+          <code>data\initial-admin-password.txt</code> on the server.</span>
+      </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.login', next=next) if next else url_for('auth.login') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" required autofocus
+                 autocomplete="current-password" placeholder="Enter administrator password">
+          <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password">
+            <span data-eye-show>{{ icon('eye', 16) }}</span>
+            <span data-eye-hide hidden>{{ icon('eye-off', 16) }}</span>
+          </button>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">
+          Sign in {{ icon('arrow-right', 17) }}
+        </button>
+      </form>
+
+      <p class="auth-help">
+        {{ icon('shield', 15) }} Sessions expire after 12 hours of inactivity.
+        Five failed attempts lock sign-in for 15 minutes.
+      </p>
+    </div>
+    <p class="auth-copyright">GTB Steel · Asset Management v{{ APP_VERSION }}</p>
+  </section>
+</div>
+{% endblock %}
