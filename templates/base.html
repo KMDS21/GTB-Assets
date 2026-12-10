@@ -80,6 +80,7 @@
     <header class="appbar">
       <button class="icon-btn appbar-menu" type="button" data-sidebar-toggle
               aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" title="Open navigation">{{ icon('menu', 18) }}</button>
+
       <a class="brand appbar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel Asset Management dashboard">
         <span class="brand-mark">GTB</span>
         <span class="brand-text appbar-brand-text">
@@ -89,13 +90,11 @@
       </a>
 
       <div class="appbar-actions">
-        <a class="btn btn-sm btn-ghost appbar-assets" href="{{ url_for('assets.index') }}">{{ icon('box', 16) }}<span class="appbar-assets-label">Assets</span></a>
         <button class="theme-switch" type="button" data-theme-toggle
                 aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
           <span class="theme-opt theme-opt-light" aria-hidden="true">{{ icon('sun', 15) }}</span>
           <span class="theme-opt theme-opt-dark" aria-hidden="true">{{ icon('moon', 15) }}</span>
         </button>
-        <a class="btn btn-sm btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus', 16) }} Add asset</a>
       </div>
     </header>
     {% endif %}

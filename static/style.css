@@ -2169,7 +2169,6 @@ input:disabled, select:disabled {
   .container,
   .app-content { padding: 1.25rem 0.9375rem 2.25rem; }
   .appbar { padding: 0 0.9375rem; gap: 0.5rem; }
-  .appbar-assets { display: none; }
   .theme-opt { width: 1.625rem; padding: 0; }
   .theme-switch { height: 2rem; }
   .appbar-brand-text small { display: none; }

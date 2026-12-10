@@ -100,12 +100,11 @@ data exists would break tags, so edit that file only with care.
 The navigation is fixed to the left of the page on desktop, so it is always
 visible while you work. On phones and narrow windows it becomes a slide-in
 panel opened from the menu button and closed with the X, the Esc key, or the
-dimmed page behind it. The top bar shows the project name, an **Assets**
-shortcut, and a sun/moon theme switch beside **Add asset**. The theme switch
-works on every page (including sign-in); the active mode is highlighted and
-your choice is remembered until you switch back. Notifications can be
-dismissed with the close button; success and info messages also clear
-automatically.
+dimmed page behind it. The top bar shows the sun/moon theme switch and the
+project name. The switch works on every page (including sign-in); the active
+mode is highlighted and your choice is remembered until you switch back.
+Notifications can be dismissed with the close button; success and info
+messages also clear automatically.
 
 Search and filtering live on the **All Assets** page.
 
