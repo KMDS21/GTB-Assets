@@ -166,6 +166,10 @@ def create_app(test_config: dict | None = None) -> Flask:
             )
         if response.mimetype == "text/html":
             response.headers.setdefault("Cache-Control", "no-store")
+        # Internal deployment: never let a browser or proxy keep an old
+        # stylesheet/script after the app is updated.
+        if request.endpoint == "static":
+            response.headers["Cache-Control"] = "no-store, max-age=0"
         response.headers["X-Request-ID"] = g.get("request_id", "")
         return response
 

@@ -10,9 +10,20 @@
   const sidebarEl = $("#sidebar");
 
   function setSidebar(open) {
-    document.body.classList.toggle("sidebar-open", open);
-    if (sidebarToggle) sidebarToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (sidebarEl) sidebarEl.inert = !open;
+    if (open) {
+      document.body.classList.add("sidebar-open");
+    } else {
+      document.body.classList.remove("sidebar-open");
+    }
+    if (sidebarToggle) {
+      sidebarToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      sidebarToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      sidebarToggle.setAttribute("title", open ? "Close navigation" : "Open navigation");
+    }
+    if (sidebarEl) {
+      sidebarEl.inert = !open;
+      sidebarEl.setAttribute("aria-hidden", open ? "false" : "true");
+    }
   }
 
   setSidebar(false);
@@ -22,14 +33,24 @@
       setSidebar(!document.body.classList.contains("sidebar-open"));
     });
   }
-  $$("[data-sidebar-close]").forEach((element) => {
-    element.addEventListener("click", () => setSidebar(false));
+  // Delegated so the backdrop and panel close buttons always work.
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-sidebar-close]")) setSidebar(false);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setSidebar(false);
   });
-  $$(".side-link").forEach((link) => {
-    link.addEventListener("click", () => setSidebar(false));
+  // Any link or form submitted from inside the panel collapses it first.
+  if (sidebarEl) {
+    sidebarEl.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setSidebar(false);
+    });
+    sidebarEl.addEventListener("submit", () => setSidebar(false));
+  }
+  // Restored bfcache pages and resized windows must not leave it stuck open.
+  window.addEventListener("pageshow", () => setSidebar(false));
+  window.addEventListener("resize", () => {
+    if (document.body.classList.contains("sidebar-open")) setSidebar(false);
   });
 
   function refreshSelection(form) {
@@ -105,47 +126,40 @@
 
   refreshAllSelections();
 
-  /* Theme toggle (light / dark). */
+  /* Theme switch (light / dark). The choice is stored in a cookie so every
+     page is rendered in the same mode, plus localStorage for older sessions. */
   const themeToggle = $("[data-theme-toggle]");
-  function syncThemeIcons() {
+  function syncThemeState() {
     if (!themeToggle) return;
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const lightIcon = $(".theme-icon-light", themeToggle);
-    const darkIcon = $(".theme-icon-dark", themeToggle);
-    if (lightIcon) lightIcon.hidden = isDark;
-    if (darkIcon) darkIcon.hidden = !isDark;
+    const label = isDark ? "Switch to light mode" : "Switch to dark mode";
     themeToggle.setAttribute("aria-pressed", isDark ? "true" : "false");
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.setAttribute("title", label);
   }
-  syncThemeIcons();
+  function applyTheme(isDark, persist) {
+    if (isDark) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    if (persist) {
+      const value = isDark ? "dark" : "light";
+      document.cookie = "gtb_theme=" + value + "; path=/; max-age=31536000; SameSite=Lax";
+      try { localStorage.setItem("gtb_theme", value); } catch (e) {}
+    }
+    syncThemeState();
+  }
+  syncThemeState();
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      if (next === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-      } else {
-        document.documentElement.removeAttribute("data-theme");
-      }
-      try { localStorage.setItem("gtb_theme", next); } catch (e) {}
-      syncThemeIcons();
+      applyTheme(document.documentElement.getAttribute("data-theme") !== "dark", true);
     });
   }
-
-  /* Global search shortcut (Ctrl+K / Cmd+K or /). */
-  const globalSearch = $("[data-global-search]");
-  if (globalSearch) {
-    document.addEventListener("keydown", (event) => {
-      const tag = (document.activeElement && document.activeElement.tagName) || "";
-      const inField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable);
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        globalSearch.focus();
-        globalSearch.select();
-      } else if (!inField && event.key === "/") {
-        event.preventDefault();
-        globalSearch.focus();
-      }
-    });
-  }
+  // Keep other open tabs in step with the chosen mode.
+  window.addEventListener("storage", (event) => {
+    if (event.key === "gtb_theme") applyTheme(event.newValue === "dark", false);
+  });
 
   /* Dismissible flash alerts. */
   $$("[data-flash]").forEach((flash) => {

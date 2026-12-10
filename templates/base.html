@@ -1,6 +1,6 @@
 {% from "_macros.html" import icon %}
 <!doctype html>
-<html lang="en">
+<html lang="en"{% if request.cookies.get('gtb_theme') == 'dark' %} data-theme="dark"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="description" content="GTB Steel internal asset register">
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=APP_VERSION) }}">
-  <script>try{if(localStorage.getItem("gtb_theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+  <script>try{if(localStorage.getItem("gtb_theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");if(document.cookie.indexOf("gtb_theme=")===-1){document.cookie="gtb_theme=dark; path=/; max-age=31536000; SameSite=Lax";}}}catch(e){}</script>
 </head>
 {% set logged_in = session.get('logged_in') %}
 <body class="{% block body_class %}{% endblock %}">
@@ -81,21 +81,19 @@
     <header class="appbar">
       <button class="icon-btn appbar-menu" type="button" data-sidebar-toggle
               aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false" title="Open navigation">{{ icon('menu', 18) }}</button>
-      <a class="brand appbar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel asset dashboard">
+      <a class="brand appbar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel Asset Management dashboard">
         <span class="brand-mark">GTB</span>
+        <span class="brand-text appbar-brand-text">
+          <strong>GTB Steel</strong>
+          <small>Asset Management</small>
+        </span>
       </a>
 
-      <form class="topsearch" method="get" action="{{ url_for('assets.index') }}" role="search">
-        <span class="topsearch-icon">{{ icon('search', 16) }}</span>
-        <input type="search" name="q" value="{{ request.args.get('q', '') if ep.startswith('assets.') else '' }}"
-               placeholder="Search tag or serial" aria-label="Search assets" data-global-search>
-        <kbd class="topsearch-kbd" aria-hidden="true">Ctrl K</kbd>
-      </form>
-
       <div class="appbar-actions">
-        <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle theme">
-          <span class="theme-icon-light">{{ icon('moon', 17) }}</span>
-          <span class="theme-icon-dark" hidden>{{ icon('sun', 17) }}</span>
+        <button class="theme-switch" type="button" data-theme-toggle
+                aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+          <span class="theme-opt theme-opt-light" aria-hidden="true">{{ icon('sun', 15) }}<span class="theme-label">Light</span></span>
+          <span class="theme-opt theme-opt-dark" aria-hidden="true">{{ icon('moon', 15) }}<span class="theme-label">Dark</span></span>
         </button>
         <a class="btn btn-sm btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus', 16) }} Add asset</a>
       </div>

@@ -35,10 +35,10 @@
           <h2>Sign in</h2>
           <p class="muted">Administrator access</p>
         </div>
-        <button class="icon-btn auth-theme-toggle" type="button" data-theme-toggle
-                aria-label="Toggle dark mode" title="Toggle theme">
-          <span class="theme-icon-light">{{ icon('moon', 17) }}</span>
-          <span class="theme-icon-dark" hidden>{{ icon('sun', 17) }}</span>
+        <button class="theme-switch auth-theme-toggle" type="button" data-theme-toggle
+                aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+          <span class="theme-opt theme-opt-light" aria-hidden="true">{{ icon('sun', 15) }}<span class="theme-label">Light</span></span>
+          <span class="theme-opt theme-opt-dark" aria-hidden="true">{{ icon('moon', 15) }}<span class="theme-label">Dark</span></span>
         </button>
       </div>
 

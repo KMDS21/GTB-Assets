@@ -427,6 +427,14 @@ def test_security_headers(client):
     assert response.headers["X-Request-ID"]
 
 
+def test_static_assets_are_not_cached(client):
+    # A stale style.css/app.js in a browser cache makes the drawer look broken.
+    for path in ("/static/style.css", "/static/app.js"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert "no-store" in response.headers["Cache-Control"]
+
+
 def test_settings_page_renders(client):
     sign_in(client)
     response = client.get("/settings")
@@ -455,13 +463,33 @@ def test_theme_and_password_controls(client):
     page = client.get("/login")
     assert b"data-theme-toggle" in page.data
     assert b"data-password-toggle" in page.data
-    assert b"theme-icon-dark" in page.data
+    assert b"theme-opt-light" in page.data
+    assert b"theme-opt-dark" in page.data
 
     sign_in(client)
     page = client.get("/")
     assert b"data-theme-toggle" in page.data
-    assert b"data-global-search" in page.data
-    assert b"topsearch-kbd" in page.data
+    assert b"theme-opt-light" in page.data
+    assert b"theme-opt-dark" in page.data
+    assert b"appbar-brand-text" in page.data
+    # The old top search bar is gone; the space shows the project name.
+    assert b"data-global-search" not in page.data
+    assert b"topsearch-kbd" not in page.data
+    assert b'class="topsearch"' not in page.data
+
+
+def test_theme_choice_applies_to_every_page(client):
+    # The theme is a cookie, so every page is rendered in the same mode.
+    client.set_cookie("gtb_theme", "dark")
+    login_page = client.get("/login")
+    assert b'<html lang="en" data-theme="dark">' in login_page.data
+
+    sign_in(client)
+    for path in ("/", "/assets", "/settings", "/activity"):
+        assert b'<html lang="en" data-theme="dark">' in client.get(path).data
+
+    client.set_cookie("gtb_theme", "light")
+    assert b'<html lang="en">' in client.get("/").data
 
 
 def test_inventory_and_form_ux_hooks(client):

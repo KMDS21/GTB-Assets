@@ -30,7 +30,7 @@ step is required.
 - Safe delete that requires typing the exact asset tag
 - Daily automatic database backups plus on-demand backup download
 - Password-protected administrator sign-in with CSRF protection and throttling
-- Light/dark theme, keyboard search (Ctrl+K or /) and dismissible notifications
+- Light/dark theme switch and dismissible notifications
 - Health endpoint (`/healthz`) for monitoring
 
 ---
@@ -98,11 +98,14 @@ data exists would break tags, so edit that file only with care.
 
 ### Interface
 The navigation opens as a slide-in panel from the menu button on any screen
-size. Close it with the X, the Esc key, or by clicking the dimmed page behind
-it. Use the sun/moon button in the top bar (or on the sign-in card) to switch
-between light and dark themes. Press **Ctrl+K** (or **/**) to jump to the
-search box. Notifications can be dismissed with the close button; success and
-info messages also clear automatically.
+size. Close it with the X, the same menu button, the Esc key, or by clicking
+the dimmed page behind it. The top bar shows the project name, and the Light/Dark switch next to
+**Add asset** changes the theme on every page (including sign-in); the active
+mode is highlighted and your choice is remembered until you switch back.
+Notifications can be dismissed with the close button; success and info
+messages also clear automatically.
+
+Search and filtering live on the **All Assets** page.
 
 ### Register an asset
 Use **Add asset**. Choose the tag location and category to set the permanent
