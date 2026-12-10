@@ -5,24 +5,29 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  /* Navigation drawer (slides over the page at every screen size). */
+  /* Navigation: docked on the page for desktop, slide-in drawer on phones. */
   const sidebarToggle = $("[data-sidebar-toggle]");
   const sidebarEl = $("#sidebar");
+  const desktopNav = window.matchMedia("(min-width: 64rem)");
+  const isDesktopNav = () => desktopNav.matches;
 
   function setSidebar(open) {
-    if (open) {
+    if (open && !isDesktopNav()) {
       document.body.classList.add("sidebar-open");
     } else {
       document.body.classList.remove("sidebar-open");
     }
-    if (sidebarToggle) {
-      sidebarToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      sidebarToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-      sidebarToggle.setAttribute("title", open ? "Close navigation" : "Open navigation");
-    }
+    // On desktop the panel is part of the page and always interactive.
+    const hidden = isDesktopNav() ? false : !open;
     if (sidebarEl) {
-      sidebarEl.inert = !open;
-      sidebarEl.setAttribute("aria-hidden", open ? "false" : "true");
+      sidebarEl.inert = hidden;
+      sidebarEl.setAttribute("aria-hidden", hidden ? "true" : "false");
+    }
+    if (sidebarToggle) {
+      const expanded = isDesktopNav() ? true : open;
+      sidebarToggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      sidebarToggle.setAttribute("aria-label", expanded ? "Close navigation" : "Open navigation");
+      sidebarToggle.setAttribute("title", expanded ? "Close navigation" : "Open navigation");
     }
   }
 
@@ -30,6 +35,7 @@
 
   if (sidebarToggle) {
     sidebarToggle.addEventListener("click", () => {
+      if (isDesktopNav()) return;
       setSidebar(!document.body.classList.contains("sidebar-open"));
     });
   }
@@ -38,19 +44,21 @@
     if (event.target.closest("[data-sidebar-close]")) setSidebar(false);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setSidebar(false);
+    if (event.key === "Escape" && !isDesktopNav()) setSidebar(false);
   });
-  // Any link or form submitted from inside the panel collapses it first.
+  // Choosing a page closes the phone drawer; the desktop panel stays put.
   if (sidebarEl) {
     sidebarEl.addEventListener("click", (event) => {
-      if (event.target.closest("a")) setSidebar(false);
+      if (!isDesktopNav() && event.target.closest("a")) setSidebar(false);
     });
-    sidebarEl.addEventListener("submit", () => setSidebar(false));
+    sidebarEl.addEventListener("submit", () => {
+      if (!isDesktopNav()) setSidebar(false);
+    });
   }
   // Restored bfcache pages and resized windows must not leave it stuck open.
   window.addEventListener("pageshow", () => setSidebar(false));
   window.addEventListener("resize", () => {
-    if (document.body.classList.contains("sidebar-open")) setSidebar(false);
+    setSidebar(document.body.classList.contains("sidebar-open"));
   });
 
   function refreshSelection(form) {

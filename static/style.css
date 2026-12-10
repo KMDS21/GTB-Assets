@@ -587,7 +587,6 @@ body.sidebar-open { overflow: hidden; }
 .sidebar-user div { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .sidebar-user strong { font-size: 0.75rem; font-weight: 600; color: var(--sidebar-fg); }
 .sidebar-user small { font-size: 0.6875rem; color: var(--sidebar-muted); }
-.sidebar-version { padding: 0 0.25rem; font-size: 0.6875rem; color: var(--sidebar-muted); }
 .sidebar .btn-sidebar {
   width: 100%;
   border-color: rgba(255, 255, 255, 0.18);
@@ -679,9 +678,11 @@ body.sidebar-open .sidebar-scrim {
 .theme-opt {
   display: inline-flex;
   align-items: center;
-  gap: 0.3125rem;
+  justify-content: center;
+  gap: 0;
+  width: 1.875rem;
   height: 100%;
-  padding: 0 0.625rem;
+  padding: 0;
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 500;
@@ -2023,8 +2024,7 @@ input:disabled, select:disabled {
 }
 .auth-card { width: 100%; max-width: 22.5rem; margin: 0 auto; }
 .auth-theme-toggle { margin-left: auto; height: 2rem; }
-.auth-theme-toggle .theme-label { display: none; }
-.auth-theme-toggle .theme-opt { padding: 0 0.5rem; }
+.auth-theme-toggle .theme-opt { width: 1.625rem; padding: 0; }
 .auth-card-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
 .auth-card-head h2 {
   font-size: 1.5rem;
@@ -2169,8 +2169,8 @@ input:disabled, select:disabled {
   .container,
   .app-content { padding: 1.25rem 0.9375rem 2.25rem; }
   .appbar { padding: 0 0.9375rem; gap: 0.5rem; }
-  .theme-label { display: none; }
-  .theme-opt { padding: 0 0.5rem; }
+  .appbar-assets { display: none; }
+  .theme-opt { width: 1.625rem; padding: 0; }
   .theme-switch { height: 2rem; }
   .appbar-brand-text small { display: none; }
   .page-head h1 { font-size: 1.5rem; }
@@ -2350,4 +2350,39 @@ input:disabled, select:disabled {
   }
   .detail-grid { grid-template-columns: 1fr; }
   a { color: inherit; text-decoration: none; }
+}
+
+/* ------------------------------------------ docked desktop navigation */
+/* On desktop the panel is a permanent column on the page, not an overlay. */
+@media (min-width: 64rem) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    z-index: 70;
+    flex: 0 0 17.5rem;
+    width: 17.5rem;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow: none;
+    transition: none;
+  }
+  body.sidebar-open .sidebar {
+    transform: none;
+    box-shadow: none;
+  }
+  body.sidebar-open { overflow: auto; }
+  .appbar .appbar-menu,
+  .sidebar-close,
+  .sidebar-scrim,
+  .sidebar-brand { display: none; }
+  .sidebar .side-nav { padding-top: 0.25rem; }
 }

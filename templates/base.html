@@ -70,7 +70,6 @@
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <button class="btn btn-sidebar btn-sm btn-block" type="submit">{{ icon('logout', 16) }} Sign out</button>
       </form>
-      <p class="sidebar-version">GTB Steel · v{{ APP_VERSION }}</p>
     </div>
   </aside>
   <button type="button" class="sidebar-scrim" data-sidebar-close tabindex="-1" aria-label="Close navigation"></button>
@@ -90,10 +89,11 @@
       </a>
 
       <div class="appbar-actions">
+        <a class="btn btn-sm btn-ghost appbar-assets" href="{{ url_for('assets.index') }}">{{ icon('box', 16) }}<span class="appbar-assets-label">Assets</span></a>
         <button class="theme-switch" type="button" data-theme-toggle
                 aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
-          <span class="theme-opt theme-opt-light" aria-hidden="true">{{ icon('sun', 15) }}<span class="theme-label">Light</span></span>
-          <span class="theme-opt theme-opt-dark" aria-hidden="true">{{ icon('moon', 15) }}<span class="theme-label">Dark</span></span>
+          <span class="theme-opt theme-opt-light" aria-hidden="true">{{ icon('sun', 15) }}</span>
+          <span class="theme-opt theme-opt-dark" aria-hidden="true">{{ icon('moon', 15) }}</span>
         </button>
         <a class="btn btn-sm btn-primary" href="{{ url_for('assets.new') }}">{{ icon('plus', 16) }} Add asset</a>
       </div>
