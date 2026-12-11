@@ -117,18 +117,6 @@
 
       {% block content %}{% endblock %}
     </main>
-
-    <footer class="footer">
-      <div class="footer-inner">
-        <span>GTB Steel · Asset Management v{{ APP_VERSION }}</span>
-        <span class="footer-sep">·</span>
-        <span>Internal use only</span>
-        {% if logged_in %}
-          <span class="footer-sep">·</span>
-          <a href="{{ url_for('settings.index') }}">Settings &amp; backups</a>
-        {% endif %}
-      </div>
-    </footer>
   </div>
 </div>
 

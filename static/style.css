@@ -841,27 +841,6 @@ html[data-theme="dark"] .theme-opt-dark .icon { opacity: 1; }
   color: var(--primary);
 }
 
-/* ----------------------------------------------------------------- footer */
-
-.footer {
-  border-top: 1px solid var(--border);
-  background: var(--background);
-  color: var(--muted-foreground);
-  font-size: 0.75rem;
-}
-.footer-inner {
-  max-width: none;
-  margin: 0 auto;
-  padding: 1rem 2rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.footer a { color: var(--muted-foreground); font-weight: 500; }
-.footer a:hover { color: var(--foreground); }
-.footer-sep { color: var(--border); }
-
 /* ------------------------------------------------------------------ cards */
 
 .card {
@@ -2332,7 +2311,6 @@ input:disabled, select:disabled {
   .sidebar,
   .sidebar-scrim,
   .appbar,
-  .footer,
   .page-actions,
   .flashes,
   .table-toolbar,
