@@ -2421,15 +2421,16 @@ input:disabled, select:disabled {
     pointer-events: none;
     transition: opacity 0.18s ease, visibility 0s linear 0.18s;
   }
-  /* Reopen tab on the left edge, just below the top bar. */
+  /* Reopen tab, mirrored on the left edge and vertically centred. */
   html.nav-collapsed .nav-reopen {
     display: inline-grid;
     position: fixed;
-    top: 4.375rem;
+    top: 50%;
     left: 0;
     z-index: 80;
-    width: 1.75rem;
-    height: 2.5rem;
+    width: 1.375rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
     border: 1px solid var(--border);
     border-left: 0;
     border-radius: 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0;
