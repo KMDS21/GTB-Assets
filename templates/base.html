@@ -19,10 +19,6 @@
   {% if logged_in %}
   {% set ep = request.endpoint or '' %}
   <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
-    <div class="sidebar-head">
-      <button class="sidebar-collapse" type="button" data-nav-collapse
-              aria-label="Collapse navigation" title="Collapse navigation">{{ icon('chevron-left', 16) }}</button>
-    </div>
     <button class="sidebar-close" type="button" data-sidebar-close aria-label="Close navigation" title="Close navigation">{{ icon('close', 16) }}</button>
     <a class="brand sidebar-brand" href="{{ url_for('main.dashboard') }}" aria-label="GTB Steel asset dashboard">
       <span class="brand-mark">GTB</span>
@@ -77,6 +73,8 @@
       </form>
     </div>
   </aside>
+  <button class="sidebar-collapse" type="button" data-nav-collapse
+          aria-label="Collapse navigation" title="Collapse navigation">{{ icon('chevron-left', 16) }}</button>
   <button class="nav-reopen" type="button" data-nav-open aria-label="Show navigation" title="Show navigation">{{ icon('chevron-right', 16) }}</button>
   <button type="button" class="sidebar-scrim" data-sidebar-close tabindex="-1" aria-label="Close navigation"></button>
   {% endif %}

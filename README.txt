@@ -98,10 +98,10 @@ data exists would break tags, so edit that file only with care.
 
 ### Interface
 The navigation is fixed to the left of the page on desktop, so it is always
-visible while you work. Use the chevron at the top of the panel to collapse it;
-a small tab on the left edge brings it back. On phones and narrow windows the
-panel becomes a slide-in drawer opened from the menu button and closed with
-the X, the Esc key, or the dimmed page behind it. The top bar shows the sun/moon theme switch and the
+visible while you work. Use the chevron on the panel's right edge to collapse
+it; a small tab on the left edge brings it back. On phones and narrow windows
+the panel becomes a slide-in drawer opened from the menu button and closed
+with the X, the Esc key, or the dimmed page behind it. The top bar shows the sun/moon theme switch and the
 project name. The switch works on every page (including sign-in); the active
 mode is highlighted and your choice is remembered until you switch back.
 Notifications can be dismissed with the close button; success and info
