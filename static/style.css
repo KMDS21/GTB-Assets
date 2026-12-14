@@ -2428,7 +2428,7 @@ input:disabled, select:disabled {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.16s ease, visibility 0s linear 0.16s;
+    transition: opacity 0.22s ease 0.04s, visibility 0s linear 0.28s;
   }
   /* Reopen tab, mirrored on the left edge and vertically centred. */
   .nav-reopen {
@@ -2439,7 +2439,7 @@ input:disabled, select:disabled {
     z-index: 80;
     width: 1.375rem;
     height: 2.75rem;
-    transform: translate(-110%, -50%);
+    transform: translate(0, -50%);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -2449,16 +2449,13 @@ input:disabled, select:disabled {
     background: var(--card);
     color: var(--muted-foreground);
     box-shadow: var(--shadow-sm);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.2s ease, visibility 0s linear 0.3s;
+    transition: opacity 0.18s ease, visibility 0s linear 0.18s;
   }
   html.nav-collapsed .nav-reopen {
-    transform: translate(0, -50%);
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
-      opacity 0.2s ease 0.08s, visibility 0s linear 0s;
+    transition: opacity 0.26s ease 0.12s, visibility 0s linear 0s;
   }
   .nav-reopen:hover {
     background: var(--brand-soft);
