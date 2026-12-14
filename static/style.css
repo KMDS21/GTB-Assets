@@ -2075,34 +2075,11 @@ input:disabled, select:disabled {
 .auth-card input { height: 2.5rem; }
 .auth-card .btn { margin-top: 0.75rem; }
 
-.demo-login {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.75rem 0.875rem;
-  margin-bottom: 1rem;
-  border: 1px solid color-mix(in srgb, var(--navy-solid) 22%, var(--border));
-  border-radius: calc(var(--radius) - 2px);
-  background: var(--navy-bg);
-  color: var(--navy-fg);
-  font-size: 0.8125rem;
-}
-.demo-login > .icon { flex: none; margin-top: 0.125rem; }
-.demo-login > div { min-width: 0; }
-.demo-login strong { display: block; font-weight: 600; }
-.demo-login p { margin: 0.1875rem 0 0.4375rem; line-height: 1.6; }
-.demo-login code {
-  padding: 0.0625rem 0.3125rem;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--navy-solid) 14%, transparent);
-  font-size: 0.75rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
 .demo-fill {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--primary);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -2126,6 +2103,23 @@ input:disabled, select:disabled {
   font-size: 0.6875rem;
   color: var(--muted-foreground);
 }
+.auth-demo {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.auth-demo p { margin: 0 0 0.25rem; }
+.auth-demo code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.auth-demo .demo-fill { font-size: 0.75rem; }
 
 /* ------------------------------------------------------------------ empty */
 

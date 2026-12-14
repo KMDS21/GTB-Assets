@@ -105,7 +105,10 @@
     <dl class="details details-tight">
       <div><dt>Application</dt><dd>{{ APP_NAME }}</dd></div>
       <div><dt>Version</dt><dd>{{ APP_VERSION }}</dd></div>
-      <div><dt>Sign-in email</dt><dd>{{ DEMO_EMAIL if DEMO_MODE else ADMIN_EMAIL }}</dd></div>
+      <div><dt>Administrator email</dt><dd>{{ ADMIN_EMAIL }}</dd></div>
+      {% if DEMO_LOGIN %}
+      <div><dt>Demo sign-in</dt><dd>{{ DEMO_EMAIL }} · {{ DEMO_PASSWORD }}</dd></div>
+      {% endif %}
       <div><dt>Assets</dt><dd>{{ counts.assets }}</dd></div>
       <div><dt>Transfers</dt><dd>{{ counts.transfers }}</dd></div>
       <div><dt>Audit entries</dt><dd>{{ counts.activity }}</dd></div>

@@ -49,7 +49,9 @@ step is required.
 ### First sign-in
 
 Sign in with the administrator email (`admin@gtb.com` by default, change it with
-`GTB_ADMIN_EMAIL`) and the password below.
+`GTB_ADMIN_EMAIL`) and the password below. The fixed demo sign-in
+(`demo@asset.com` / `admin123`) is also shown on the page and works on every
+install until you set `GTB_DEMO_LOGIN=false`.
 
 - If you set `GTB_ADMIN_PASSWORD` (in `.env` or as an environment variable),
   use that password.
@@ -85,6 +87,7 @@ real environment variables. Real environment variables win.
 | `GTB_SECRET_KEY` | auto-generated | Signs session cookies |
 | `GTB_ADMIN_PASSWORD` | auto-generated | Only used to bootstrap the very first password |
 | `GTB_ADMIN_EMAIL` | `admin@gtb.com` | Email required on the sign-in form |
+| `GTB_DEMO_LOGIN` | `true` | Offer the fixed demo sign-in on every install |
 | `GTB_HOST` | `0.0.0.0` | Network interface to bind |
 | `PORT` | `5000` | TCP port |
 | `GTB_SESSION_HOURS` | `12` | Session lifetime |

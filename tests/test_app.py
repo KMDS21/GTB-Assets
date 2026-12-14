@@ -544,6 +544,7 @@ def make_demo_app(tmp_path, **overrides):
         "LOG_LEVEL": "WARNING",
         "AUTO_BACKUP": False,
         "DEMO_MODE": True,
+        "DEMO_LOGIN": True,
         "DEMO_EMAIL": DEMO_EMAIL,
         "DEMO_PASSWORD": DEMO_PASSWORD,
     }
@@ -602,12 +603,44 @@ def test_login_requires_email_in_normal_mode(client):
     page = client.get("/login")
     assert b'name="email"' in page.data
     assert b'name="password"' in page.data
-    assert b"Demo account" not in page.data
+    assert b"Demo account" in page.data
 
     wrong_email = sign_in(client, email="someone@example.com")
     assert wrong_email.status_code == 200
     assert b"Incorrect email or password." in wrong_email.data
 
+    assert sign_in(client).status_code == 302
+
+
+def test_demo_login_works_without_demo_mode(app):
+    page = app.test_client().get("/login")
+    assert b"Demo account" in page.data
+    assert DEMO_EMAIL.encode() in page.data
+    assert DEMO_PASSWORD.encode() in page.data
+
+    assert sign_in(app.test_client()).status_code == 302
+    assert demo_sign_in(app.test_client()).status_code == 302
+
+
+def test_demo_login_can_be_disabled(tmp_path):
+    app = create_app(
+        {
+            "TESTING": True,
+            "DB_PATH": str(tmp_path / "no_demo.db"),
+            "DATA_DIR": str(tmp_path),
+            "SECRET_KEY": "no-demo-secret",
+            "ADMIN_PASSWORD": PASSWORD,
+            "ADMIN_EMAIL": ADMIN_EMAIL,
+            "DEMO_LOGIN": False,
+            "LOG_TO_FILE": False,
+            "LOG_LEVEL": "WARNING",
+            "AUTO_BACKUP": False,
+        }
+    )
+    client = app.test_client()
+    page = client.get("/login")
+    assert b"Demo account" not in page.data
+    assert demo_sign_in(client).status_code == 200
     assert sign_in(client).status_code == 302
 
 

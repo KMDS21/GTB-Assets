@@ -57,13 +57,20 @@ ADMIN_EMAIL = os.environ.get("GTB_ADMIN_EMAIL", "admin@gtb.com")
 HOST = os.environ.get("GTB_HOST", "0.0.0.0")
 PORT = env_int("PORT", 5000)
 # Public demo builds keep no data; seed sample records on every boot.
-DEMO_SEED = env_bool("GTB_DEMO_SEED", False)
-# Fixed, publicly displayed sign-in for the demo build (DEMO_SEED only).
+# Render sets RENDER=true, so a deploy there is a demo build by default.
+_ON_RENDER = any(
+    os.environ.get(name)
+    for name in ("RENDER", "RENDER_SERVICE_ID", "RENDER_EXTERNAL_HOSTNAME")
+)
+DEMO_SEED = env_bool("GTB_DEMO_SEED", _ON_RENDER)
+# The fixed demo sign-in is offered on every install until explicitly disabled.
+DEMO_LOGIN = env_bool("GTB_DEMO_LOGIN", True)
+# Fixed demo sign-in shown on the login page and accepted on every install.
 DEMO_EMAIL = os.environ.get("GTB_DEMO_EMAIL", "demo@asset.com")
 DEMO_PASSWORD = os.environ.get("GTB_DEMO_PASSWORD", "admin123")
 
 APP_NAME = "GTB Steel Asset Management"
-APP_VERSION = "2.6.0"
+APP_VERSION = "2.6.3"
 
 # Core lists.  The tag scheme depends on these two dimensions, so they are kept
 # fixed in code rather than editable at runtime.

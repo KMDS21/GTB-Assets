@@ -42,41 +42,19 @@
         </button>
       </div>
 
-      {% if initial_hint %}
-      <div class="notice notice-warn">
-        {{ icon('info', 17) }}
-        <span>First run? The generated password is saved in
-          <code>data\initial-admin-password.txt</code> on the server.</span>
-      </div>
-      {% endif %}
-
-      {% if DEMO_MODE %}
-      <div class="demo-login" role="note">
-        {{ icon('info', 16) }}
-        <div>
-          <strong>Demo account</strong>
-          <p>Email <code>{{ DEMO_EMAIL }}</code> · Password <code>{{ DEMO_PASSWORD }}</code></p>
-          <button type="button" class="demo-fill" data-demo-fill
-                  data-demo-email="{{ DEMO_EMAIL }}" data-demo-password="{{ DEMO_PASSWORD }}">
-            Fill demo credentials
-          </button>
-        </div>
-      </div>
-      {% endif %}
-
       <form method="post" action="{{ url_for('auth.login', next=next) if next else url_for('auth.login') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ next }}">
         <label for="email">Email</label>
         <input type="email" id="email" name="email" required autofocus
                autocomplete="username"
-               placeholder="{{ DEMO_EMAIL if DEMO_MODE else ADMIN_EMAIL }}"
-               value="{{ DEMO_EMAIL if DEMO_MODE else '' }}">
+               placeholder="{{ DEMO_EMAIL if DEMO_LOGIN else ADMIN_EMAIL }}"
+               value="{{ DEMO_EMAIL if DEMO_LOGIN else '' }}">
         <label for="password">Password</label>
         <div class="password-wrap">
           <input type="password" id="password" name="password" required
                  autocomplete="current-password"
-                 placeholder="{{ 'Enter demo password' if DEMO_MODE else 'Enter administrator password' }}">
+                 placeholder="{{ 'Enter demo password' if DEMO_LOGIN else 'Enter administrator password' }}">
           <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password">
             <span data-eye-show>{{ icon('eye', 16) }}</span>
             <span data-eye-hide hidden>{{ icon('eye-off', 16) }}</span>
@@ -93,6 +71,16 @@
       </p>
     </div>
     <p class="auth-copyright">GTB Steel · Asset Management v{{ APP_VERSION }}</p>
+    {% if DEMO_LOGIN %}
+    <div class="auth-demo">
+      <p><strong>Demo account</strong> <code>{{ DEMO_EMAIL }}</code>
+         <span aria-hidden="true">·</span> <code>{{ DEMO_PASSWORD }}</code></p>
+      <button type="button" class="demo-fill" data-demo-fill
+              data-demo-email="{{ DEMO_EMAIL }}" data-demo-password="{{ DEMO_PASSWORD }}">
+        Fill demo credentials
+      </button>
+    </div>
+    {% endif %}
   </section>
 </div>
 {% endblock %}

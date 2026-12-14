@@ -165,10 +165,9 @@ def login():
         else:
             email = request.form.get("email", "")
             password = request.form.get("password", "")
-            if current_app.config.get("DEMO_MODE"):
+            authenticated = _admin_login_ok(email, password)
+            if not authenticated and current_app.config.get("DEMO_LOGIN"):
                 authenticated = _demo_login_ok(email, password)
-            else:
-                authenticated = _admin_login_ok(email, password)
             if authenticated:
                 session.clear()
                 session["logged_in"] = True
@@ -181,11 +180,7 @@ def login():
             current_app.logger.warning("Failed sign-in from %s", request.remote_addr)
             flash("Incorrect email or password.", "error")
 
-    initial_hint = (
-        Path(current_app.config["INITIAL_PASSWORD_FILE"]).exists()
-        and not current_app.config.get("DEMO_MODE")
-    )
-    return render_template("login.html", next=next_url or "", initial_hint=initial_hint)
+    return render_template("login.html", next=next_url or "")
 
 
 @bp.post("/logout")
