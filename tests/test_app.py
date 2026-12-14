@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import io
+import re
 from datetime import date, timedelta
 
 import openpyxl
+
+from gtb import create_app
+from gtb.db import get_db
+from gtb.demo import seed_demo_data
 
 PASSWORD = "test-password-123"
 
@@ -512,4 +517,88 @@ def test_flashes_are_dismissible(client):
     page = client.get("/")
     assert b"data-flash" in page.data
     assert b"data-flash-close" in page.data
+
+
+def make_demo_app(tmp_path, **overrides):
+    config = {
+        "TESTING": True,
+        "DB_PATH": str(tmp_path / "gtb_demo.db"),
+        "DATA_DIR": str(tmp_path),
+        "SECRET_KEY": "demo-secret-key",
+        "ADMIN_PASSWORD": PASSWORD,
+        "CSRF_ENABLED": True,
+        "LOG_TO_FILE": False,
+        "LOG_LEVEL": "WARNING",
+        "AUTO_BACKUP": False,
+        "DEMO_MODE": True,
+    }
+    config.update(overrides)
+    return create_app(config)
+
+
+def test_demo_mode_is_off_by_default(app, client):
+    assert app.config["DEMO_MODE"] is False
+    sign_in(client)
+    page = client.get("/")
+    assert b'class="demo-strip"' not in page.data
+    assert b"Demo build" not in page.data
+
+
+def test_demo_strip_is_shown_only_when_signed_in(tmp_path):
+    app = make_demo_app(tmp_path)
+    client = app.test_client()
+
+    login_page = client.get("/login")
+    assert b'class="demo-strip"' not in login_page.data
+
+    assert sign_in(client).status_code == 302
+    for path in ("/", "/assets", "/activity"):
+        page = client.get(path)
+        assert b'class="demo-strip"' in page.data
+        assert b"Demo build" in page.data
+
+
+def test_demo_mode_seeds_sample_assets_once(tmp_path):
+    app = make_demo_app(tmp_path)
+
+    with app.app_context():
+        con = get_db()
+        assert con.execute("SELECT COUNT(*) FROM assets").fetchone()[0] == 26
+        statuses = {
+            row[0] for row in con.execute("SELECT DISTINCT status FROM assets")
+        }
+        assert statuses == {"In Use", "In Store", "Under Repair", "Disposed", "Lost"}
+        assert con.execute("SELECT COUNT(*) FROM transfers").fetchone()[0] == 3
+        assert con.execute("SELECT COUNT(*) FROM audit_log").fetchone()[0] >= 29
+        tags = [row[0] for row in con.execute("SELECT asset_tag FROM assets")]
+        assert all(re.match(r"^GTB-(HO|FCTY)-(IT|GEN)-\d{4}$", tag) for tag in tags)
+
+    # Seeding is idempotent, including across a restart against the same file.
+    assert seed_demo_data(app.config["DB_PATH"]) == 0
+    make_demo_app(tmp_path)
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM assets").fetchone()[0] == 26
+
+
+def test_demo_seed_does_not_touch_a_populated_database(tmp_path):
+    db_path = tmp_path / "existing.db"
+    app = create_app(
+        {
+            "TESTING": True,
+            "DB_PATH": str(db_path),
+            "DATA_DIR": str(tmp_path),
+            "SECRET_KEY": "existing-secret-key",
+            "ADMIN_PASSWORD": PASSWORD,
+            "LOG_TO_FILE": False,
+            "LOG_LEVEL": "WARNING",
+            "AUTO_BACKUP": False,
+        }
+    )
+    client = app.test_client()
+    sign_in(client)
+    create_asset(client, serial_number="REAL-001")
+
+    assert seed_demo_data(db_path) == 0
+    with app.app_context():
+        assert get_db().execute("SELECT COUNT(*) FROM assets").fetchone()[0] == 1
 

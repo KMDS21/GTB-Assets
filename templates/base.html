@@ -103,6 +103,13 @@
     </header>
     {% endif %}
 
+    {% if logged_in and DEMO_MODE %}
+    <div class="demo-strip" role="note">
+      {{ icon('info', 14) }}
+      <span><strong>Demo build</strong> — sample data resets when the service restarts.</span>
+    </div>
+    {% endif %}
+
     <main id="main" class="{% block main_class %}{{ 'app-content' if logged_in else 'container' }}{% endblock %}">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}

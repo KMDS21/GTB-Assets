@@ -87,6 +87,7 @@ real environment variables. Real environment variables win.
 | `GTB_COOKIE_SECURE` | `false` | Send cookies only over HTTPS |
 | `GTB_PREFER_HTTPS` | `false` | Emit HSTS headers |
 | `GTB_PROXY_FIX` | `false` | Trust X-Forwarded-* from a reverse proxy |
+| `GTB_DEMO_SEED` | `false` | Demo builds only: seed sample assets into an empty database |
 
 The locations, categories, statuses, warranty window and page size are fixed in
 `gtb\config.py` because the tag scheme depends on them. Changing them after
@@ -159,6 +160,30 @@ the same name.
 - The system uses a single shared administrator password (as in v1). Individual
   user accounts and roles are a suggested next phase.
 
+### Free online demo (Render)
+
+The `demo` branch can publish a public preview on Render's free tier without
+touching the office database. `render.yaml` describes the service: on Render,
+choose **New -> Blueprint**, point it at this repository and apply.
+
+- Set `GTB_ADMIN_PASSWORD` to a throwaway demo password when Render asks.
+- `GTB_DEMO_SEED=1` fills an empty database with 26 sample assets and their
+  history on every boot, so the demo never looks empty.
+- `GTB_PROXY_FIX`, `GTB_COOKIE_SECURE` and `GTB_PREFER_HTTPS` are already set
+  for Render's HTTPS proxy.
+- The free tier has no persistent disk. The demo database is rebuilt when the
+  service restarts, and the service sleeps after about 15 idle minutes, so the
+  next visit can take 30-60 seconds to wake up.
+- Uploads and backups are discarded on restart. Never enter real asset data
+  into the demo link.
+- On Render, choose **New -> Blueprint** and select the `demo` branch; Render
+  reads `render.yaml` from whichever branch you pick. Merge `demo` into `main`
+  once the preview is approved.
+
+Demo mode is off by default and the seeding only ever runs on an empty
+database, so the office installation keeps using `data\gtb_assets.db`
+unchanged.
+
 ---
 
 ## 6. Project layout
@@ -169,10 +194,12 @@ START-WINDOWS.bat      One-click Windows launcher
 requirements.txt       Runtime dependencies
 requirements-dev.txt   Test dependencies (pytest)
 .env.example           Configuration template
+render.yaml            Free Render demo blueprint (optional)
 gtb\
   __init__.py          App factory, logging, security headers, error pages
   config.py            Environment handling and fixed business lists
   db.py                SQLite connections, schema, transactions, backups
+  demo.py              Sample data for the public demo build
   auth.py              Login, CSRF, throttling, password bootstrap
   utils.py             Tags, dates, audit logging, pagination helpers
   queries.py           Shared list/filter/sort/activity queries
