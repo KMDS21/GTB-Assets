@@ -67,14 +67,14 @@
       <form method="post" action="{{ url_for('auth.login', next=next) if next else url_for('auth.login') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ next }}">
-        {% if DEMO_MODE %}
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" required autocomplete="username"
-               placeholder="demo@asset.com" value="{{ DEMO_EMAIL }}">
-        {% endif %}
+        <input type="email" id="email" name="email" required autofocus
+               autocomplete="username"
+               placeholder="{{ DEMO_EMAIL if DEMO_MODE else ADMIN_EMAIL }}"
+               value="{{ DEMO_EMAIL if DEMO_MODE else '' }}">
         <label for="password">Password</label>
         <div class="password-wrap">
-          <input type="password" id="password" name="password" required autofocus
+          <input type="password" id="password" name="password" required
                  autocomplete="current-password"
                  placeholder="{{ 'Enter demo password' if DEMO_MODE else 'Enter administrator password' }}">
           <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password">

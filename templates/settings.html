@@ -11,7 +11,7 @@
   </div>
 </div>
 
-{% if initial_password_exists %}
+{% if initial_password_exists and not DEMO_MODE %}
 <div class="alert alert-warn" role="alert">
   {{ icon('alert', 18) }}
   <div>
@@ -22,6 +22,21 @@
 {% endif %}
 
 <div class="settings-grid">
+  {% if DEMO_MODE %}
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>{{ icon('lock', 17) }} Demo sign-in</h2>
+        <p class="muted small">Fixed credentials for the public demo build.</p>
+      </div>
+    </div>
+    <dl class="details details-tight">
+      <div><dt>Email</dt><dd>{{ DEMO_EMAIL }}</dd></div>
+      <div><dt>Password</dt><dd>{{ DEMO_PASSWORD }}</dd></div>
+    </dl>
+    <p class="muted small">Password changes are disabled here. Sample data is recreated whenever the service restarts.</p>
+  </section>
+  {% else %}
   <section class="card">
     <div class="card-head">
       <div>
@@ -47,6 +62,7 @@
       <button class="btn btn-primary" type="submit">{{ icon('shield', 16) }} Update password</button>
     </form>
   </section>
+  {% endif %}
 
   <section class="card">
     <div class="card-head">
@@ -89,11 +105,12 @@
     <dl class="details details-tight">
       <div><dt>Application</dt><dd>{{ APP_NAME }}</dd></div>
       <div><dt>Version</dt><dd>{{ APP_VERSION }}</dd></div>
+      <div><dt>Sign-in email</dt><dd>{{ DEMO_EMAIL if DEMO_MODE else ADMIN_EMAIL }}</dd></div>
       <div><dt>Assets</dt><dd>{{ counts.assets }}</dd></div>
       <div><dt>Transfers</dt><dd>{{ counts.transfers }}</dd></div>
       <div><dt>Audit entries</dt><dd>{{ counts.activity }}</dd></div>
       <div><dt>Database size</dt><dd>{{ db_size }}</dd></div>
-      <div><dt>Session length</dt><dd>12 hours</dd></div>
+      <div><dt>Session length</dt><dd>{{ session_hours }} hours</dd></div>
       <div><dt>Secret key</dt><dd>{{ 'Environment variable' if secret_key_from_env else 'Stored in data/secret_key' }}</dd></div>
     </dl>
   </section>

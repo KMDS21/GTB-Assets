@@ -11,6 +11,7 @@ from flask import Flask, g, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import (
+    ADMIN_EMAIL,
     ADMIN_PASSWORD,
     APP_NAME,
     APP_VERSION,
@@ -91,6 +92,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         APP_VERSION=APP_VERSION,
         SECRET_KEY=SECRET_KEY,
         ADMIN_PASSWORD=ADMIN_PASSWORD,
+        ADMIN_EMAIL=ADMIN_EMAIL,
         DATA_DIR=str(data_dir),
         DB_PATH=str(db_path),
         INITIAL_PASSWORD_FILE=str(data_dir / "initial-admin-password.txt"),
@@ -264,6 +266,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         APP_NAME=APP_NAME,
         APP_VERSION=APP_VERSION,
         DEMO_MODE=app.config.get("DEMO_MODE", False),
+        ADMIN_EMAIL=app.config.get("ADMIN_EMAIL", ""),
         DEMO_EMAIL=app.config.get("DEMO_EMAIL", ""),
         DEMO_PASSWORD=app.config.get("DEMO_PASSWORD", ""),
         WARRANTY_WINDOW_DAYS=WARRANTY_WINDOW_DAYS,

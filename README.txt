@@ -29,7 +29,7 @@ step is required.
 - Full audit trail of every create, edit, transfer, import and delete
 - Safe delete that requires typing the exact asset tag
 - Daily automatic database backups plus on-demand backup download
-- Password-protected administrator sign-in with CSRF protection and throttling
+- Email and password administrator sign-in with CSRF protection and throttling
 - Light/dark theme switch and dismissible notifications
 - Health endpoint (`/healthz`) for monitoring
 
@@ -47,6 +47,9 @@ step is required.
    (find the IP with `ipconfig`).
 
 ### First sign-in
+
+Sign in with the administrator email (`admin@gtb.com` by default, change it with
+`GTB_ADMIN_EMAIL`) and the password below.
 
 - If you set `GTB_ADMIN_PASSWORD` (in `.env` or as an environment variable),
   use that password.
@@ -81,6 +84,7 @@ real environment variables. Real environment variables win.
 | `GTB_DB_PATH` | `<data>\gtb_assets.db` | SQLite database file |
 | `GTB_SECRET_KEY` | auto-generated | Signs session cookies |
 | `GTB_ADMIN_PASSWORD` | auto-generated | Only used to bootstrap the very first password |
+| `GTB_ADMIN_EMAIL` | `admin@gtb.com` | Email required on the sign-in form |
 | `GTB_HOST` | `0.0.0.0` | Network interface to bind |
 | `PORT` | `5000` | TCP port |
 | `GTB_SESSION_HOURS` | `12` | Session lifetime |

@@ -67,6 +67,8 @@ def index():
             )
 
     initial_password = Path(current_app.config["INITIAL_PASSWORD_FILE"])
+    lifetime = current_app.config.get("PERMANENT_SESSION_LIFETIME")
+    session_hours = int(lifetime.total_seconds() // 3600) if lifetime else 12
     return render_template(
         "settings.html",
         counts=counts,
@@ -76,6 +78,7 @@ def index():
         backup_dir=str(backup_dir),
         initial_password_exists=initial_password.exists(),
         initial_password_path=str(initial_password),
+        session_hours=session_hours,
         schema_version=get_setting("schema_version", "—"),
         locations=LOCATIONS,
         categories=CATEGORIES,
@@ -89,6 +92,10 @@ def index():
 @bp.post("/password")
 @login_required
 def password():
+    if current_app.config.get("DEMO_MODE"):
+        flash("The demo build uses a fixed sign-in; password changes are disabled.", "info")
+        return redirect(url_for("settings.index"))
+
     current = request.form.get("current_password", "")
     new = request.form.get("new_password", "")
     confirm = request.form.get("confirm_password", "")

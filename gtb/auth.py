@@ -88,6 +88,17 @@ def _demo_login_ok(email: str, password: str) -> bool:
     )
 
 
+def _admin_login_ok(email: str, password: str) -> bool:
+    """Administrator email plus the stored password hash."""
+    expected_email = str(current_app.config.get("ADMIN_EMAIL", "")).strip()
+    if not expected_email:
+        return False
+    return bool(
+        email.strip().lower() == expected_email.lower()
+        and verify_admin_password(password)
+    )
+
+
 def set_admin_password(password: str) -> None:
     with write_db() as con:
         con.execute(
@@ -156,10 +167,8 @@ def login():
             password = request.form.get("password", "")
             if current_app.config.get("DEMO_MODE"):
                 authenticated = _demo_login_ok(email, password)
-                failure_message = "Incorrect email or password."
             else:
-                authenticated = verify_admin_password(password)
-                failure_message = "Incorrect password."
+                authenticated = _admin_login_ok(email, password)
             if authenticated:
                 session.clear()
                 session["logged_in"] = True
@@ -170,7 +179,7 @@ def login():
                 return redirect(next_url or url_for("main.dashboard"))
             register_failure(key)
             current_app.logger.warning("Failed sign-in from %s", request.remote_addr)
-            flash(failure_message, "error")
+            flash("Incorrect email or password.", "error")
 
     initial_hint = (
         Path(current_app.config["INITIAL_PASSWORD_FILE"]).exists()

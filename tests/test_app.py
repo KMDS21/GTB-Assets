@@ -11,6 +11,7 @@ from gtb.db import get_db
 from gtb.demo import seed_demo_data
 
 PASSWORD = "test-password-123"
+ADMIN_EMAIL = "admin@gtb.com"
 DEMO_EMAIL = "demo@asset.com"
 DEMO_PASSWORD = "admin123"
 
@@ -36,11 +37,11 @@ def token(client) -> str:
         return session.get("_csrf", "")
 
 
-def sign_in(client, password: str = PASSWORD):
+def sign_in(client, password: str = PASSWORD, email: str = ADMIN_EMAIL):
     client.get("/login")
     return client.post(
         "/login",
-        data={"password": password, "_csrf": token(client)},
+        data={"email": email, "password": password, "_csrf": token(client)},
         follow_redirects=False,
     )
 
@@ -84,7 +85,7 @@ def test_login_required(client):
 def test_login_and_open_redirect_is_blocked(client):
     response = sign_in(client, "wrong-password")
     assert response.status_code == 200
-    assert b"Incorrect password" in response.data
+    assert b"Incorrect email or password" in response.data
     # Notifications are shown above the sign-in card, at the top of the page.
     assert b"flashes" in response.data
     assert response.data.index(b"flashes") < response.data.index(b"auth-shell")
@@ -92,7 +93,7 @@ def test_login_and_open_redirect_is_blocked(client):
     client.get("/login")
     response = client.post(
         "/login?next=https://evil.example/phish",
-        data={"password": PASSWORD, "_csrf": token(client)},
+        data={"email": ADMIN_EMAIL, "password": PASSWORD, "_csrf": token(client)},
         follow_redirects=False,
     )
     assert response.status_code == 302
@@ -101,7 +102,7 @@ def test_login_and_open_redirect_is_blocked(client):
     client.get("/login")
     response = client.post(
         "/login?next=//evil.example/phish",
-        data={"password": PASSWORD, "_csrf": token(client)},
+        data={"email": ADMIN_EMAIL, "password": PASSWORD, "_csrf": token(client)},
         follow_redirects=False,
     )
     assert response.headers["Location"] == "/"
@@ -537,6 +538,7 @@ def make_demo_app(tmp_path, **overrides):
         "DATA_DIR": str(tmp_path),
         "SECRET_KEY": "demo-secret-key",
         "ADMIN_PASSWORD": PASSWORD,
+        "ADMIN_EMAIL": ADMIN_EMAIL,
         "CSRF_ENABLED": True,
         "LOG_TO_FILE": False,
         "LOG_LEVEL": "WARNING",
@@ -596,10 +598,17 @@ def test_demo_login_page_shows_credentials_and_checks_them(tmp_path):
     assert signed_in.headers["Location"] == "/"
 
 
-def test_login_page_has_no_email_field_without_demo_mode(client):
+def test_login_requires_email_in_normal_mode(client):
     page = client.get("/login")
-    assert b'name="email"' not in page.data
+    assert b'name="email"' in page.data
+    assert b'name="password"' in page.data
     assert b"Demo account" not in page.data
+
+    wrong_email = sign_in(client, email="someone@example.com")
+    assert wrong_email.status_code == 200
+    assert b"Incorrect email or password." in wrong_email.data
+
+    assert sign_in(client).status_code == 302
 
 
 def test_demo_mode_seeds_sample_assets_once(tmp_path):

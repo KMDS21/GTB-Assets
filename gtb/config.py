@@ -52,6 +52,8 @@ DATA_DIR = Path(os.environ.get("GTB_DATA_DIR", BASE_DIR / "data"))
 DB_PATH = Path(os.environ.get("GTB_DB_PATH", DATA_DIR / "gtb_assets.db"))
 SECRET_KEY = os.environ.get("GTB_SECRET_KEY", "")
 ADMIN_PASSWORD = os.environ.get("GTB_ADMIN_PASSWORD", "")
+# Sign-in email paired with the administrator password.
+ADMIN_EMAIL = os.environ.get("GTB_ADMIN_EMAIL", "admin@gtb.com")
 HOST = os.environ.get("GTB_HOST", "0.0.0.0")
 PORT = env_int("PORT", 5000)
 # Public demo builds keep no data; seed sample records on every boot.
@@ -61,7 +63,7 @@ DEMO_EMAIL = os.environ.get("GTB_DEMO_EMAIL", "demo@asset.com")
 DEMO_PASSWORD = os.environ.get("GTB_DEMO_PASSWORD", "admin123")
 
 APP_NAME = "GTB Steel Asset Management"
-APP_VERSION = "2.5.1"
+APP_VERSION = "2.6.0"
 
 # Core lists.  The tag scheme depends on these two dimensions, so they are kept
 # fixed in code rather than editable at runtime.
