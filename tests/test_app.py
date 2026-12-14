@@ -11,6 +11,8 @@ from gtb.db import get_db
 from gtb.demo import seed_demo_data
 
 PASSWORD = "test-password-123"
+DEMO_EMAIL = "demo@asset.com"
+DEMO_PASSWORD = "admin123"
 
 ASSET = {
     "tag_location": "Head Office - Colombo",
@@ -39,6 +41,15 @@ def sign_in(client, password: str = PASSWORD):
     return client.post(
         "/login",
         data={"password": password, "_csrf": token(client)},
+        follow_redirects=False,
+    )
+
+
+def demo_sign_in(client, email: str = DEMO_EMAIL, password: str = DEMO_PASSWORD):
+    client.get("/login")
+    return client.post(
+        "/login",
+        data={"email": email, "password": password, "_csrf": token(client)},
         follow_redirects=False,
     )
 
@@ -531,6 +542,8 @@ def make_demo_app(tmp_path, **overrides):
         "LOG_LEVEL": "WARNING",
         "AUTO_BACKUP": False,
         "DEMO_MODE": True,
+        "DEMO_EMAIL": DEMO_EMAIL,
+        "DEMO_PASSWORD": DEMO_PASSWORD,
     }
     config.update(overrides)
     return create_app(config)
@@ -551,11 +564,42 @@ def test_demo_strip_is_shown_only_when_signed_in(tmp_path):
     login_page = client.get("/login")
     assert b'class="demo-strip"' not in login_page.data
 
-    assert sign_in(client).status_code == 302
+    assert demo_sign_in(client).status_code == 302
     for path in ("/", "/assets", "/activity"):
         page = client.get(path)
         assert b'class="demo-strip"' in page.data
         assert b"Demo build" in page.data
+
+
+def test_demo_login_page_shows_credentials_and_checks_them(tmp_path):
+    app = make_demo_app(tmp_path, ADMIN_PASSWORD="")
+    client = app.test_client()
+
+    page = client.get("/login")
+    assert b'name="email"' in page.data
+    assert DEMO_EMAIL.encode() in page.data
+    assert DEMO_PASSWORD.encode() in page.data
+    assert b"Fill demo credentials" in page.data
+    # The generated-password hint is irrelevant on a demo build.
+    assert b"initial-admin-password.txt" not in page.data
+
+    wrong_email = demo_sign_in(client, email="someone@example.com")
+    assert wrong_email.status_code == 200
+    assert b"Incorrect email or password." in wrong_email.data
+
+    wrong_password = demo_sign_in(client, password="not-the-password")
+    assert wrong_password.status_code == 200
+    assert b"Incorrect email or password." in wrong_password.data
+
+    signed_in = demo_sign_in(client)
+    assert signed_in.status_code == 302
+    assert signed_in.headers["Location"] == "/"
+
+
+def test_login_page_has_no_email_field_without_demo_mode(client):
+    page = client.get("/login")
+    assert b'name="email"' not in page.data
+    assert b"Demo account" not in page.data
 
 
 def test_demo_mode_seeds_sample_assets_once(tmp_path):

@@ -18,6 +18,8 @@ from .config import (
     CATEGORIES,
     DATA_DIR,
     DB_PATH,
+    DEMO_EMAIL,
+    DEMO_PASSWORD,
     DEMO_SEED,
     HOST,
     LOCATIONS,
@@ -105,6 +107,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         LOG_LEVEL="INFO",
         PREFER_HTTPS=env_bool("GTB_PREFER_HTTPS", False),
         DEMO_MODE=DEMO_SEED,
+        DEMO_EMAIL=DEMO_EMAIL,
+        DEMO_PASSWORD=DEMO_PASSWORD,
         TESTING=False,
     )
     if test_config:
@@ -260,6 +264,8 @@ def create_app(test_config: dict | None = None) -> Flask:
         APP_NAME=APP_NAME,
         APP_VERSION=APP_VERSION,
         DEMO_MODE=app.config.get("DEMO_MODE", False),
+        DEMO_EMAIL=app.config.get("DEMO_EMAIL", ""),
+        DEMO_PASSWORD=app.config.get("DEMO_PASSWORD", ""),
         WARRANTY_WINDOW_DAYS=WARRANTY_WINDOW_DAYS,
     )
 

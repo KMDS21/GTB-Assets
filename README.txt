@@ -88,6 +88,8 @@ real environment variables. Real environment variables win.
 | `GTB_PREFER_HTTPS` | `false` | Emit HSTS headers |
 | `GTB_PROXY_FIX` | `false` | Trust X-Forwarded-* from a reverse proxy |
 | `GTB_DEMO_SEED` | `false` | Demo builds only: seed sample assets into an empty database |
+| `GTB_DEMO_EMAIL` | `demo@asset.com` | Demo sign-in email shown on the login page |
+| `GTB_DEMO_PASSWORD` | `admin123` | Demo sign-in password shown on the login page |
 
 The locations, categories, statuses, warranty window and page size are fixed in
 `gtb\config.py` because the tag scheme depends on them. Changing them after
@@ -166,7 +168,8 @@ The `demo` branch can publish a public preview on Render's free tier without
 touching the office database. `render.yaml` describes the service: on Render,
 choose **New -> Blueprint**, point it at this repository and apply.
 
-- Set `GTB_ADMIN_PASSWORD` to a throwaway demo password when Render asks.
+- The login page shows the demo account: `demo@asset.com` / `admin123`.
+  `GTB_DEMO_EMAIL` and `GTB_DEMO_PASSWORD` override those values.
 - `GTB_DEMO_SEED=1` fills an empty database with 26 sample assets and their
   history on every boot, so the demo never looks empty.
 - `GTB_PROXY_FIX`, `GTB_COOKIE_SECURE` and `GTB_PREFER_HTTPS` are already set

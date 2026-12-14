@@ -232,6 +232,17 @@
     });
   });
 
+  /* Demo sign-in helper: fill the fixed demo credentials. */
+  $$("[data-demo-fill]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const email = $("#email");
+      const password = $("#password");
+      if (email && btn.dataset.demoEmail) email.value = btn.dataset.demoEmail;
+      if (password && btn.dataset.demoPassword) password.value = btn.dataset.demoPassword;
+      if (password) password.focus();
+    });
+  });
+
   /* Live asset tag preview on registration form. */
   const tagPreview = $("[data-tag-preview]");
   const locSelect = $("#tag_location");

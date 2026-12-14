@@ -9,10 +9,10 @@
   <section class="auth-brand">
     <div class="auth-brand-top">
       <span class="brand-mark brand-mark-lg">GTB</span>
-      <div>
-        <p class="eyebrow light">GTB Steel</p>
-        <strong>Asset Management</strong>
-      </div>
+      <span class="brand-text">
+        <strong>GTB Steel</strong>
+        <small>Asset Management</small>
+      </span>
     </div>
     <div class="auth-copy">
       <h1>Every asset,<br>accounted for.</h1>
@@ -50,13 +50,33 @@
       </div>
       {% endif %}
 
+      {% if DEMO_MODE %}
+      <div class="demo-login" role="note">
+        {{ icon('info', 16) }}
+        <div>
+          <strong>Demo account</strong>
+          <p>Email <code>{{ DEMO_EMAIL }}</code> · Password <code>{{ DEMO_PASSWORD }}</code></p>
+          <button type="button" class="demo-fill" data-demo-fill
+                  data-demo-email="{{ DEMO_EMAIL }}" data-demo-password="{{ DEMO_PASSWORD }}">
+            Fill demo credentials
+          </button>
+        </div>
+      </div>
+      {% endif %}
+
       <form method="post" action="{{ url_for('auth.login', next=next) if next else url_for('auth.login') }}">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <input type="hidden" name="next" value="{{ next }}">
+        {% if DEMO_MODE %}
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="username"
+               placeholder="demo@asset.com" value="{{ DEMO_EMAIL }}">
+        {% endif %}
         <label for="password">Password</label>
         <div class="password-wrap">
           <input type="password" id="password" name="password" required autofocus
-                 autocomplete="current-password" placeholder="Enter administrator password">
+                 autocomplete="current-password"
+                 placeholder="{{ 'Enter demo password' if DEMO_MODE else 'Enter administrator password' }}">
           <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" title="Show password">
             <span data-eye-show>{{ icon('eye', 16) }}</span>
             <span data-eye-hide hidden>{{ icon('eye-off', 16) }}</span>
@@ -68,7 +88,7 @@
       </form>
 
       <p class="auth-help">
-        {{ icon('shield', 15) }} Sessions expire after 12 hours of inactivity.
+        {{ icon('shield', 15) }} Sessions expire after a period of inactivity.
         Five failed attempts lock sign-in for 15 minutes.
       </p>
     </div>

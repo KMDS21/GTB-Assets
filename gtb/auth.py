@@ -76,6 +76,18 @@ def verify_admin_password(password: str) -> bool:
         return False
 
 
+def _demo_login_ok(email: str, password: str) -> bool:
+    """Fixed, publicly shown credentials for the demo build (DEMO_MODE only)."""
+    expected_email = str(current_app.config.get("DEMO_EMAIL", "")).strip()
+    expected_password = str(current_app.config.get("DEMO_PASSWORD", ""))
+    if not expected_email or not expected_password:
+        return False
+    return bool(
+        email.strip().lower() == expected_email.lower()
+        and secrets.compare_digest(password, expected_password)
+    )
+
+
 def set_admin_password(password: str) -> None:
     with write_db() as con:
         con.execute(
@@ -140,8 +152,15 @@ def login():
             minutes = max(1, remaining // 60)
             flash(f"Too many failed attempts. Try again in {minutes} minute(s).", "error")
         else:
+            email = request.form.get("email", "")
             password = request.form.get("password", "")
-            if verify_admin_password(password):
+            if current_app.config.get("DEMO_MODE"):
+                authenticated = _demo_login_ok(email, password)
+                failure_message = "Incorrect email or password."
+            else:
+                authenticated = verify_admin_password(password)
+                failure_message = "Incorrect password."
+            if authenticated:
                 session.clear()
                 session["logged_in"] = True
                 session["_csrf"] = secrets.token_urlsafe(32)
@@ -151,9 +170,12 @@ def login():
                 return redirect(next_url or url_for("main.dashboard"))
             register_failure(key)
             current_app.logger.warning("Failed sign-in from %s", request.remote_addr)
-            flash("Incorrect password.", "error")
+            flash(failure_message, "error")
 
-    initial_hint = Path(current_app.config["INITIAL_PASSWORD_FILE"]).exists()
+    initial_hint = (
+        Path(current_app.config["INITIAL_PASSWORD_FILE"]).exists()
+        and not current_app.config.get("DEMO_MODE")
+    )
     return render_template("login.html", next=next_url or "", initial_hint=initial_hint)
 
 

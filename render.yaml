@@ -29,9 +29,11 @@ services:
         value: "1"
       - key: GTB_SESSION_HOURS
         value: "8"
+      # Fixed demo sign-in, shown on the login page.  Demo build only.
+      - key: GTB_DEMO_EMAIL
+        value: demo@asset.com
+      - key: GTB_DEMO_PASSWORD
+        value: admin123
       # Stable signing key so a restart does not sign everybody out.
       - key: GTB_SECRET_KEY
         generateValue: true
-      # Prompted once in the Render dashboard; never commit a password.
-      - key: GTB_ADMIN_PASSWORD
-        sync: false

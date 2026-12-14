@@ -1475,6 +1475,7 @@ a.tag-link:hover {
 .input-icon input { padding-left: 2.125rem; }
 
 input[type="text"],
+input[type="email"],
 input[type="password"],
 input[type="search"],
 input[type="date"],
@@ -2019,8 +2020,9 @@ input:disabled, select:disabled {
   color: #15325f;
 }
 .auth-brand-top { display: flex; align-items: center; gap: 0.8125rem; }
-.auth-brand-top p { margin-bottom: 0.125rem; }
-.auth-brand-top strong { font-size: 0.9375rem; font-weight: 600; }
+.auth-brand-top .brand-text strong { font-size: 0.9375rem; font-weight: 600; color: #ffffff; }
+.auth-brand-top .brand-text small { color: #cfe2ff; }
+.auth-brand-top .brand-mark { flex: none; }
 .auth-copy h1 {
   font-size: clamp(1.875rem, 3.4vw, 2.625rem);
   line-height: 1.08;
@@ -2072,6 +2074,42 @@ input:disabled, select:disabled {
 .auth-card label { font-size: 0.8125rem; font-weight: 500; color: var(--foreground); }
 .auth-card input { height: 2.5rem; }
 .auth-card .btn { margin-top: 0.75rem; }
+
+.demo-login {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  margin-bottom: 1rem;
+  border: 1px solid color-mix(in srgb, var(--navy-solid) 22%, var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--navy-bg);
+  color: var(--navy-fg);
+  font-size: 0.8125rem;
+}
+.demo-login > .icon { flex: none; margin-top: 0.125rem; }
+.demo-login > div { min-width: 0; }
+.demo-login strong { display: block; font-weight: 600; }
+.demo-login p { margin: 0.1875rem 0 0.4375rem; line-height: 1.6; }
+.demo-login code {
+  padding: 0.0625rem 0.3125rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--navy-solid) 14%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.demo-fill {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.demo-fill:hover { text-decoration-thickness: 2px; }
 .auth-help {
   display: flex;
   gap: 0.4375rem;

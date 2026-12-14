@@ -56,9 +56,12 @@ HOST = os.environ.get("GTB_HOST", "0.0.0.0")
 PORT = env_int("PORT", 5000)
 # Public demo builds keep no data; seed sample records on every boot.
 DEMO_SEED = env_bool("GTB_DEMO_SEED", False)
+# Fixed, publicly displayed sign-in for the demo build (DEMO_SEED only).
+DEMO_EMAIL = os.environ.get("GTB_DEMO_EMAIL", "demo@asset.com")
+DEMO_PASSWORD = os.environ.get("GTB_DEMO_PASSWORD", "admin123")
 
 APP_NAME = "GTB Steel Asset Management"
-APP_VERSION = "2.5.0"
+APP_VERSION = "2.5.1"
 
 # Core lists.  The tag scheme depends on these two dimensions, so they are kept
 # fixed in code rather than editable at runtime.
