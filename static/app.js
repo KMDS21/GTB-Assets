@@ -5,11 +5,37 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  /* Navigation: docked on the page for desktop, slide-in drawer on phones. */
+  /* Navigation: docked on the page for desktop, slide-in drawer on phones.
+     On desktop the panel can be collapsed and reopened from its edge tab. */
   const sidebarToggle = $("[data-sidebar-toggle]");
   const sidebarEl = $("#sidebar");
+  const navCollapseBtn = $("[data-nav-collapse]");
+  const navOpenBtn = $("[data-nav-open]");
   const desktopNav = window.matchMedia("(min-width: 64rem)");
   const isDesktopNav = () => desktopNav.matches;
+  const navIsCollapsed = () => document.documentElement.classList.contains("nav-collapsed");
+
+  function setPanelInert(hidden) {
+    if (!sidebarEl) return;
+    sidebarEl.inert = hidden;
+    sidebarEl.setAttribute("aria-hidden", hidden ? "true" : "false");
+  }
+
+  function syncNavState() {
+    const expanded = isDesktopNav()
+      ? !navIsCollapsed()
+      : document.body.classList.contains("sidebar-open");
+    if (sidebarToggle) {
+      sidebarToggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      sidebarToggle.setAttribute("aria-label", expanded ? "Close navigation" : "Open navigation");
+      sidebarToggle.setAttribute("title", expanded ? "Close navigation" : "Open navigation");
+    }
+    if (navCollapseBtn) {
+      navCollapseBtn.setAttribute("aria-expanded", expanded && isDesktopNav() ? "true" : "false");
+      navCollapseBtn.setAttribute("aria-label", "Collapse navigation");
+      navCollapseBtn.setAttribute("title", "Collapse navigation");
+    }
+  }
 
   function setSidebar(open) {
     if (open && !isDesktopNav()) {
@@ -17,18 +43,20 @@
     } else {
       document.body.classList.remove("sidebar-open");
     }
-    // On desktop the panel is part of the page and always interactive.
-    const hidden = isDesktopNav() ? false : !open;
-    if (sidebarEl) {
-      sidebarEl.inert = hidden;
-      sidebarEl.setAttribute("aria-hidden", hidden ? "true" : "false");
+    setPanelInert(isDesktopNav() ? navIsCollapsed() : !open);
+    syncNavState();
+  }
+
+  function setNavCollapsed(collapsed) {
+    if (collapsed) {
+      document.documentElement.classList.add("nav-collapsed");
+    } else {
+      document.documentElement.classList.remove("nav-collapsed");
     }
-    if (sidebarToggle) {
-      const expanded = isDesktopNav() ? true : open;
-      sidebarToggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-      sidebarToggle.setAttribute("aria-label", expanded ? "Close navigation" : "Open navigation");
-      sidebarToggle.setAttribute("title", expanded ? "Close navigation" : "Open navigation");
-    }
+    try { localStorage.setItem("gtb_nav", collapsed ? "collapsed" : "open"); } catch (e) {}
+    setSidebar(false);
+    const focusTarget = collapsed ? navOpenBtn : navCollapseBtn;
+    if (focusTarget) focusTarget.focus();
   }
 
   setSidebar(false);
@@ -38,6 +66,12 @@
       if (isDesktopNav()) return;
       setSidebar(!document.body.classList.contains("sidebar-open"));
     });
+  }
+  if (navCollapseBtn) {
+    navCollapseBtn.addEventListener("click", () => setNavCollapsed(true));
+  }
+  if (navOpenBtn) {
+    navOpenBtn.addEventListener("click", () => setNavCollapsed(false));
   }
   // Delegated so the backdrop and panel close buttons always work.
   document.addEventListener("click", (event) => {

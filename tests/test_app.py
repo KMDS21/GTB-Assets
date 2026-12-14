@@ -451,11 +451,15 @@ def test_sidebar_navigation_is_present(client):
     assert b"side-nav" in page.data
     assert b"Dashboard" in page.data
     assert b"Settings" in page.data
-    # The sidebar is a slide-in drawer: menu trigger plus in-panel close button.
+    # The sidebar is a drawer on phones and a docked, collapsible panel on desktop.
     assert b"data-sidebar-toggle" in page.data
     assert b'aria-expanded="false"' in page.data
     assert b"data-sidebar-close" in page.data
     assert b"sidebar-scrim" in page.data
+    assert b"data-nav-collapse" in page.data
+    assert b"data-nav-open" in page.data
+    assert b"nav-reopen" in page.data
+    assert b"gtb_nav" in page.data
 
 
 def test_theme_and_password_controls(client):
