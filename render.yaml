@@ -1,0 +1,37 @@
+# Free Render deployment for the GTB Steel demo build.
+#
+# The demo runs on an ephemeral filesystem: the SQLite database is recreated on
+# every restart, and GTB_DEMO_SEED repopulates it with sample assets.  Real
+# office data stays on the Windows server and is never part of this build.
+#
+# Setup: render.com -> New -> Blueprint -> pick this repository -> Apply.
+# Render prompts for GTB_ADMIN_PASSWORD; use a throwaway demo password.
+services:
+  - type: web
+    name: gtb-assets
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      # Render terminates TLS; trust its X-Forwarded-* headers.
+      - key: GTB_PROXY_FIX
+        value: "true"
+      - key: GTB_COOKIE_SECURE
+        value: "true"
+      - key: GTB_PREFER_HTTPS
+        value: "true"
+      # Sample records on every boot (the free disk does not survive restarts).
+      - key: GTB_DEMO_SEED
+        value: "1"
+      - key: GTB_SESSION_HOURS
+        value: "8"
+      # Stable signing key so a restart does not sign everybody out.
+      - key: GTB_SECRET_KEY
+        generateValue: true
+      # Prompted once in the Render dashboard; never commit a password.
+      - key: GTB_ADMIN_PASSWORD
+        sync: false

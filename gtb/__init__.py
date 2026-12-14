@@ -18,6 +18,7 @@ from .config import (
     CATEGORIES,
     DATA_DIR,
     DB_PATH,
+    DEMO_SEED,
     HOST,
     LOCATIONS,
     MAX_UPLOAD_BYTES,
@@ -103,6 +104,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         LOG_TO_FILE=True,
         LOG_LEVEL="INFO",
         PREFER_HTTPS=env_bool("GTB_PREFER_HTTPS", False),
+        DEMO_MODE=DEMO_SEED,
         TESTING=False,
     )
     if test_config:
@@ -128,6 +130,16 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     init_db(app.config["DB_PATH"])
     app.teardown_appcontext(close_db)
+
+    if app.config.get("DEMO_MODE"):
+        from .demo import seed_demo_data
+
+        try:
+            added = seed_demo_data(app.config["DB_PATH"])
+            if added:
+                app.logger.info("Demo mode: seeded %s sample assets", added)
+        except Exception:  # pragma: no cover - demo data must never block boot
+            app.logger.exception("Demo mode: sample data seeding failed")
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(dashboard.bp)
@@ -247,6 +259,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         STATUS_TONES=STATUS_TONES,
         APP_NAME=APP_NAME,
         APP_VERSION=APP_VERSION,
+        DEMO_MODE=app.config.get("DEMO_MODE", False),
         WARRANTY_WINDOW_DAYS=WARRANTY_WINDOW_DAYS,
     )
 

@@ -54,9 +54,11 @@ SECRET_KEY = os.environ.get("GTB_SECRET_KEY", "")
 ADMIN_PASSWORD = os.environ.get("GTB_ADMIN_PASSWORD", "")
 HOST = os.environ.get("GTB_HOST", "0.0.0.0")
 PORT = env_int("PORT", 5000)
+# Public demo builds keep no data; seed sample records on every boot.
+DEMO_SEED = env_bool("GTB_DEMO_SEED", False)
 
 APP_NAME = "GTB Steel Asset Management"
-APP_VERSION = "2.4.4"
+APP_VERSION = "2.5.0"
 
 # Core lists.  The tag scheme depends on these two dimensions, so they are kept
 # fixed in code rather than editable at runtime.
