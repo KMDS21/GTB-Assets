@@ -9,6 +9,10 @@ file (`data\gtb_assets.db`) and the same `assets` / `transfers` tables, so the
 old register is upgraded in place the first time v2 starts - no data migration
 step is required.
 
+For the full picture - the project idea, every feature, how the features relate
+to each other, the data model, user journeys and the module map - see
+**[PROJECT.md](PROJECT.md)**.
+
 ---
 
 ## 1. What the system does
@@ -200,6 +204,7 @@ unchanged.
 
 ```
 app.py                 Waitress entry point (python app.py)
+PROJECT.md             Project idea, feature map, data model and architecture
 START-WINDOWS.bat      One-click Windows launcher
 requirements.txt       Runtime dependencies
 requirements-dev.txt   Test dependencies (pytest)
